@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>1-capture (light)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>body{margin:0}</style>
+</head>
+<body>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #e8ebee; color: #15202b; font-family: Barlow, system-ui, sans-serif; font-size: 16px; display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 20px 16px 0; display: flex; flex-direction: column; gap: 10px; flex: none">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h1 style="margin: 0; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.1">Wednesday, 30 Dec</h1>
+<button style="min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: #2b59d6; cursor: pointer">Change date</button>
+</div>
+<label style="display: flex; align-items: baseline; gap: 8px; background: #f7f8f9; border: 1px solid #cfd5db; border-radius: 10px; padding: 6px 14px">
+<span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 26px; color: #5d6b78">$</span>
+<input type="text" inputmode="decimal" aria-label="Amount in pesos" value="1,284.50" style="flex: 1; min-width: 0; border: 0; background: none; outline-offset: 4px; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 38px; line-height: 1.15; color: #15202b; padding: 0; font-variant-numeric: tabular-nums">
+<span style="font-size: 14px; color: #5d6b78">MXN</span>
+</label>
+<div style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px">
+<label style="position: relative; height: 58px; box-sizing: border-box; background: #f7f8f9; border: 1px solid #cfd5db; border-radius: 10px; display: block"><span style="position: absolute; left: 42px; top: 7px; font-size: 13px; line-height: 1.2; color: #5d6b78; pointer-events: none">Category</span>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#23795a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 11px; top: 17px; pointer-events: none"><path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5.1M8 21h.01M19 21h.01"></path></svg>
+<select style="position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; padding: 22px 28px 4px 41px; border: 0; border-radius: 10px; background: none; appearance: none; -webkit-appearance: none; font: inherit; font-size: 17px; font-weight: 500; color: #15202b; text-overflow: ellipsis; cursor: pointer"><option value="0">House Upkeep</option><option value="1" selected="">Groceries</option><option value="2">Child</option><option value="3">Medical</option><option value="4">Transport</option><option value="5">Eating out</option><option value="6">Others</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5d6b78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 10px; top: 21px; pointer-events: none"><path d="M6 9l6 6 6-6"></path></svg></label>
+<label style="position: relative; height: 58px; box-sizing: border-box; background: #f7f8f9; border: 1px solid #cfd5db; border-radius: 10px; display: block"><span style="position: absolute; left: 14px; top: 7px; font-size: 13px; line-height: 1.2; color: #5d6b78; pointer-events: none">Item</span>
+<select style="position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; padding: 22px 28px 4px 13px; border: 0; border-radius: 10px; background: none; appearance: none; -webkit-appearance: none; font: inherit; font-size: 17px; font-weight: 500; color: #15202b; text-overflow: ellipsis; cursor: pointer"><option value="Supermarket" selected="">Supermarket</option><option value="Market">Market</option><option value="Bakery">Bakery</option><option value="Drinking water">Drinking water</option><option value="Other…">Other…</option></select>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5d6b78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 10px; top: 21px; pointer-events: none"><path d="M6 9l6 6 6-6"></path></svg></label>
+</div>
+<div style="display: flex; gap: 8px">
+<div role="group" aria-label="Payment method" style="display: flex; border: 1px solid #cfd5db; border-radius: 10px; overflow: hidden; background: #f7f8f9">
+<button aria-label="Cash" aria-pressed="false" style="width: 52px; height: 44px; border: 0; background: transparent; color: #5d6b78; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h20v12H2zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 12h.01M18 12h.01"></path></svg></button>
+<button aria-label="Card" aria-pressed="true" style="width: 52px; height: 44px; border: 0; background: #dfe7fb; color: #2b59d6; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 10h20M6 15h3"></path></svg></button>
+</div>
+<button aria-pressed="false" style="flex: 1; height: 46px; border-radius: 10px; border: 1px solid #cfd5db; background: #f7f8f9; color: #15202b; font: inherit; font-weight: 500; cursor: pointer">MSI</button>
+<button aria-pressed="false" style="flex: 1.4; height: 46px; border-radius: 10px; border: 1px solid #cfd5db; background: #f7f8f9; color: #15202b; font: inherit; font-weight: 500; cursor: pointer">Recurring</button>
+</div>
+<button style="height: 50px; border: 0; border-radius: 10px; background: #2b59d6; color: #ffffff; font: inherit; font-size: 18px; font-weight: 600; cursor: pointer">Save expense</button>
+</div>
+<div style="flex: 1; min-height: 0; margin-top: 12px; background: #f7f8f9; border-top: 1px solid #cfd5db; display: flex; flex-direction: column">
+<div style="padding: 10px 16px 6px; display: flex; justify-content: space-between; align-items: baseline">
+<span style="color: #5d6b78; font-size: 15px">December so far</span>
+<span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 24px; font-variant-numeric: tabular-nums">$37,500.00</span>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 0 16px">
+<button style="width: 100%; min-height: 46px; padding: 0; border: 0; border-top: 1px solid #dfe3e7; background: none; font: inherit; color: inherit; text-align: left; display: flex; align-items: center; gap: 10px; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#23795a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5.1M8 21h.01M19 21h.01"></path></svg>
+<span style="flex: 1; min-width: 0">Supermarket<span style="color: #5d6b78; font-size: 14px"> </span></span>
+<span style="color: #5d6b78; font-size: 14px">30 Dec</span>
+<span style="width: 78px; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums">1,284.50</span>
+</button>
+<button style="width: 100%; min-height: 46px; padding: 0; border: 0; border-top: 1px solid #dfe3e7; background: none; font: inherit; color: inherit; text-align: left; display: flex; align-items: center; gap: 10px; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f7a93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zM21 15v7"></path></svg>
+<span style="flex: 1; min-width: 0">Coffee<span style="color: #5d6b78; font-size: 14px"> </span></span>
+<span style="color: #5d6b78; font-size: 14px">29 Dec</span>
+<span style="width: 78px; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums">85.00</span>
+</button>
+<button style="width: 100%; min-height: 46px; padding: 0; border: 0; border-top: 1px solid #dfe3e7; background: none; font: inherit; color: inherit; text-align: left; display: flex; align-items: center; gap: 10px; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b4fb3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 17H3v-5l2-6h14l2 6v5h-2M9 17h6M3 12h18M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"></path></svg>
+<span style="flex: 1; min-width: 0">Fuel<span style="color: #5d6b78; font-size: 14px"> </span></span>
+<span style="color: #5d6b78; font-size: 14px">28 Dec</span>
+<span style="width: 78px; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums">900.00</span>
+</button>
+<button style="width: 100%; min-height: 46px; padding: 0; border: 0; border-top: 1px solid #dfe3e7; background: none; font: inherit; color: inherit; text-align: left; display: flex; align-items: center; gap: 10px; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b3372f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M11 2h2a2 2 0 0 1 2 2v5h5a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-5v5a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-5H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h5V4a2 2 0 0 1 2-2z"></path></svg>
+<span style="flex: 1; min-width: 0">Medicines<span style="color: #5d6b78; font-size: 14px"> </span></span>
+<span style="color: #5d6b78; font-size: 14px">28 Dec</span>
+<span style="width: 78px; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums">342.00</span>
+</button>
+<button style="width: 100%; min-height: 46px; padding: 0; border: 0; border-top: 1px solid #dfe3e7; background: none; font: inherit; color: inherit; text-align: left; display: flex; align-items: center; gap: 10px; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f7a93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zM21 15v7"></path></svg>
+<span style="flex: 1; min-width: 0">Restaurant<span style="color: #5d6b78; font-size: 14px"> </span></span>
+<span style="color: #5d6b78; font-size: 14px">27 Dec</span>
+<span style="width: 78px; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums">760.00</span>
+</button>
+<button style="width: 100%; min-height: 46px; padding: 0; border: 0; border-top: 1px solid #dfe3e7; background: none; font: inherit; color: inherit; text-align: left; display: flex; align-items: center; gap: 10px; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2b59d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10"></path></svg>
+<span style="flex: 1; min-width: 0">Washing machine<span style="color: #5d6b78; font-size: 14px"> MSI 1/12</span></span>
+<span style="color: #5d6b78; font-size: 14px">26 Dec</span>
+<span style="width: 78px; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums">1,000.00</span>
+</button>
+<button style="width: 100%; min-height: 46px; padding: 0; border: 0; border-top: 1px solid #dfe3e7; background: none; font: inherit; color: inherit; text-align: left; display: flex; align-items: center; gap: 10px; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5d6b78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 2l10 6-10 6L2 8zM2 15l10 6 10-6"></path></svg>
+<span style="flex: 1; min-width: 0">Gifts<span style="color: #5d6b78; font-size: 14px"> </span></span>
+<span style="color: #5d6b78; font-size: 14px">24 Dec</span>
+<span style="width: 78px; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums">650.00</span>
+</button>
+<button style="width: 100%; min-height: 46px; padding: 0; border: 0; border-top: 1px solid #dfe3e7; background: none; font: inherit; color: inherit; text-align: left; display: flex; align-items: center; gap: 10px; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#23795a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5.1M8 21h.01M19 21h.01"></path></svg>
+<span style="flex: 1; min-width: 0">Market<span style="color: #5d6b78; font-size: 14px"> </span></span>
+<span style="color: #5d6b78; font-size: 14px">23 Dec</span>
+<span style="width: 78px; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums">410.00</span>
+</button>
+</div>
+</div>
+<nav aria-label="Main" style="flex: none; height: 74px; box-sizing: border-box; padding-bottom: 14px; background: #f7f8f9; border-top: 1px solid #cfd5db; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+<a href="Main.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #2b59d6; text-decoration: none; font-size: 13px; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v8M8 12h8"></path></svg>Capture</a>
+<a href="Summary.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #5d6b78; text-decoration: none; font-size: 13px; font-weight: 500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 15.9A10 10 0 1 1 8 2.8M22 12A10 10 0 0 0 12 2v10z"></path></svg>Summary</a>
+<a href="Setup.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #5d6b78; text-decoration: none; font-size: 13px; font-weight: 500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h10M19 7h2M3 17h2M11 17h10M16 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg>Setup</a>
+<a href="Backup.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #5d6b78; text-decoration: none; font-size: 13px; font-weight: 500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h20v5H2zM4 9v11h16V9M10 13h4"></path></svg>Backup</a>
+</nav>
+</div>
+</body>
+</html>

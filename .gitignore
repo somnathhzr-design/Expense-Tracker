@@ -1,0 +1,6 @@
+node_modules/
+# Never commit backups or real expense data
+*.sqlite
+*.sqlite3
+*.db
+*.csv
