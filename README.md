@@ -2,6 +2,8 @@
 
 A personal expense tracker that is added to the iPhone Home Screen. It runs entirely on the phone: expenses are kept in a local SQLite database and are never sent anywhere. Opening the page on another device starts an empty app.
 
+**App:** https://somnathhzr-design.github.io/Expense-Tracker/ (open it in Safari on an iPhone, then add it to the Home Screen)
+
 Built in steps, see `docs/BRIEF.md`. **Current: step 1**, the app shell and database.
 
 - Plain HTML, CSS and JavaScript, with SQLite through [sql.js](https://github.com/sql-js/sql.js). No server and no build step.
