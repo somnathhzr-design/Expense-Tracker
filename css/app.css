@@ -15,11 +15,12 @@
   --divider: #dfe3e7;
   --accent: #2b59d6;
   --tint: #dfe7fb;
-  --glow: #ffd60a;
-  --edge: #15202b;
-  --pick: #ffe45c;
-  --pick-ink: #15202b;
-  --pick-line: #a07c00;
+  --glow: #2b59d6;
+  --glow-width: 2px;
+  --edge: #cfd5db;
+  --pick: #dfe7fb;
+  --pick-ink: #2b59d6;
+  --pick-line: #2b59d6;
   --keep: #dfe3e7;
   --bar: #a9b6c6;
   --disabled: #a9b3bc;
@@ -45,6 +46,7 @@
   --accent: #6d93ff;
   --tint: #223358;
   --glow: #ffd60a;
+  --glow-width: 3px;
   --edge: #10161c;
   --pick: #4a3f00;
   --pick-ink: #ffd60a;
@@ -76,8 +78,8 @@ h1 { font-size: 28px; }
 h2 { font-size: 20px; }
 p { margin: 0; }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
-/* Focus: bright yellow with a thin dark edge inside it, because yellow alone hardly shows on white. */
-:focus-visible { outline: 3px solid var(--glow); outline-offset: 1px; box-shadow: 0 0 0 1px var(--edge); }
+/* Focus: blue in light mode and bright yellow in dark mode, where yellow shows well. */
+:focus-visible { outline: var(--glow-width) solid var(--glow); outline-offset: 1px; box-shadow: 0 0 0 1px var(--edge); }
 
 #screen {
   flex: 1; min-height: 0; overflow-y: auto; outline: none;
@@ -144,7 +146,7 @@ dialog h2 { overflow-wrap: anywhere; }
 dialog h2:focus-visible { outline: none; box-shadow: none; } /* the title takes the focus only so that the keyboard stays closed */
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .field { display: block; padding: 6px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
-.field:focus-within { outline: 3px solid var(--glow); outline-offset: 0; border-color: var(--edge); }
+.field:focus-within { outline: var(--glow-width) solid var(--glow); outline-offset: 0; border-color: var(--edge); }
 .field input:focus-visible, .amount input:focus-visible, .pick select:focus-visible { box-shadow: none; }
 .field span { display: block; color: var(--muted); font-size: 13px; line-height: 1.2; }
 .field input { width: 100%; min-height: 30px; padding: 0; border: 0; outline: none; background: none; color: var(--ink); font: inherit; font-size: 17px; font-weight: 500; }
@@ -209,7 +211,7 @@ dd { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 h3 { margin: 0; font: 600 18px/1.2 Barlow, system-ui, sans-serif; }
 .date { position: relative; display: flex; align-items: center; overflow: hidden; }
 .date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
-.date:focus-within { outline: 3px solid var(--glow); border-radius: 6px; }
+.date:focus-within { outline: var(--glow-width) solid var(--glow); border-radius: 6px; }
 
 .amount, .pick { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 .amount { display: flex; align-items: baseline; gap: 8px; padding: 6px 14px; }
@@ -219,7 +221,7 @@ h3 { margin: 0; font: 600 18px/1.2 Barlow, system-ui, sans-serif; }
   font: 700 38px/1.15 'Barlow Semi Condensed', sans-serif; font-variant-numeric: tabular-nums;
 }
 .amount input::placeholder { color: var(--disabled); }
-.amount:focus-within, .pick:focus-within, .other input[type="text"]:focus { outline: 3px solid var(--glow); outline-offset: 0; border-color: var(--edge); box-shadow: none; }
+.amount:focus-within, .pick:focus-within, .other input[type="text"]:focus { outline: var(--glow-width) solid var(--glow); outline-offset: 0; border-color: var(--edge); box-shadow: none; }
 
 .picks { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px; }
 .pick { position: relative; display: block; height: 58px; }

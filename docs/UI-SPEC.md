@@ -20,16 +20,16 @@ Define the colors once as CSS variables, and switch them with an attribute on th
 | `accent` | Main button, links, current tab | `#2b59d6` | `#6d93ff` |
 | `on-accent` | Text on the main button | `#ffffff` | `#0b1220` |
 | `tint` | Background of the reminder and update bars | `#dfe7fb` | `#223358` |
-| `glow` | Outline of the field or button in focus | `#ffd60a` | `#ffd60a` |
-| `edge` | Thin dark line inside that outline | `#15202b` | `#10161c` |
-| `pick` | Background of anything selected | `#ffe45c` | `#4a3f00` |
-| `pick-ink` | Text on it | `#15202b` | `#ffd60a` |
-| `pick-line` | Its border | `#a07c00` | `#ffd60a` |
+| `glow` | Outline of the field or button in focus | `#2b59d6` | `#ffd60a` |
+| `edge` | Thin line inside that outline | `#cfd5db` | `#10161c` |
+| `pick` | Background of anything selected | `#dfe7fb` | `#4a3f00` |
+| `pick-ink` | Text on it | `#2b59d6` | `#ffd60a` |
+| `pick-line` | Its border | `#2b59d6` | `#ffd60a` |
 | `keep` | Background of the chosen cash or card icon | `#dfe3e7` | `#33414e` |
 | `bar` | Past months in the bar chart | `#a9b6c6` | `#4a5a6a` |
 | `disabled` | Unavailable arrows | `#a9b3bc` | `#4f5c68` |
 
-**One accent color, two uses.** Solid `accent` is only for the main action on a screen ("Save expense", "Back up now") and for chart data. Anything selected uses a `pick` background with `pick-ink` text: yellow, at the owner's request of 31 December 2026, so the mockups still show it in blue. Do not use black for selected buttons.
+**One accent color, two uses.** Solid `accent` is only for the main action on a screen ("Save expense", "Back up now") and for chart data. Anything selected uses a `pick` background with `pick-ink` text: blue in light mode, yellow in dark mode (the owner's choice of 31 December 2026, so the dark mockups still show it in blue). Do not use black for selected buttons.
 
 ### Category colors
 

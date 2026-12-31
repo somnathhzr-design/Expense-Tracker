@@ -2,13 +2,13 @@
 // Each file has a fingerprint, and a copy is used only if every file matches, so the app can
 // never run with files from two versions. If one does not match, the old copy stays in use.
 /* files */
-const CACHE = 'expense-tracker-7b658360ddb7';
+const CACHE = 'expense-tracker-69759ede5896';
 const FILES = {
   'index.html': 'sha256-NRprwhbbtGok0t0mtdglkkmD3UbSdNG97VK8n6TtjDk=',
   'manifest.webmanifest': 'sha256-hJpjDXvxRXHZ7c77UkXu9ZxUHdLa9jzcbuUrlPsVFOk=',
   'docs/schema.sql': 'sha256-I6lYmRVT8YCoYfiRQzlpAkTY4tEbsIf+PeHMxNydR2w=',
-  'css/app.css': 'sha256-RiZUh0cFwC7TB7hOBXLenwrVarXmadgA2C5DvBxiuHk=',
-  'js/app.js': 'sha256-bMZFJZJ9+MnZL+1aPZD/WHn3Ahg7jc9EDvxZxaIMtKQ=',
+  'css/app.css': 'sha256-5rsyFmzaBFJ3a5aZQX7FQObceJt1TkMIWLztL6d7c9U=',
+  'js/app.js': 'sha256-Lb4nHWWH1OTJPMAk0SbIakkl3hI60WAehyCppgwIcxI=',
   'js/backup-tab.js': 'sha256-OiLQFkuXjRuFFsH4IwPQPZ/afafKxuKgFNTYfUDTWgc=',
   'js/backup.js': 'sha256-xiUbPom8008uw0keqgUyaU6LGbwWmAAjkGZCwv3u010=',
   'js/capture.js': 'sha256-WMZ/paJzSoj98jQVnirYbblc9J/lIb3weD48Bd5xHlw=',
