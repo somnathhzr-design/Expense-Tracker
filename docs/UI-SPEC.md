@@ -94,6 +94,7 @@ Image: `2-summary`
 - Donut 208 px across with a 28 px ring and small gaps between slices, largest first, starting at the top. The center shows the total and the comparison with the previous month.
 - Category rows: color square, name, percentage, amount, chevron.
 - Bar chart card: value above each bar, month initial below, selected month in `accent`, the others in `bar`.
+- A two-part switch, "Summed up" and "By payment method", follows the owner's request of 31 December 2026. It is not drawn yet.
 - A month with no expenses shows "No expenses in this month" in place of the donut and list.
 
 ### Setup

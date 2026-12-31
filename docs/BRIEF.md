@@ -25,7 +25,7 @@ Four tabs: Capture, Summary, Setup, Backup. Looks and layout are in `UI-SPEC.md`
 - Cash or card is a two-icon toggle that remembers the last choice.
 - The MSI toggle appears only when card is selected. Switching to cash turns MSI off.
 - The Recurring toggle is always available. MSI and Recurring cannot both be on.
-- The lower half shows the current month's total to date and the last 8 expenses, newest first.
+- The lower half shows the current month's total to date and the last 8 expenses, newest first. Each shows its payment method with the same cash or card icon as the form.
 - Tapping an expense offers edit, delete and repeat. Repeat fills the form with the same amount, category, item and payment, dated today.
 
 ### 2. Monthly summary
@@ -34,6 +34,7 @@ Four tabs: Capture, Summary, Setup, Backup. Looks and layout are in `UI-SPEC.md`
 - Month total, and the difference from the previous month. For the current month, compare with the previous month up to the same day. For a past month, compare full months.
 - Donut chart by category. With more than eight categories, show the top seven and group the remainder as "Rest".
 - Amount and percentage per category, largest first. Tap a category to see its expenses for that month.
+- A switch shows the month either summed up or by payment method (cash and card). Requested by the owner on 31 December 2026. Show the owner the layout in step 7, because it has no mockup.
 - Bar chart of 12 months ending with the current month. Tap a bar to open that month.
 
 ### 3. Setup
@@ -47,7 +48,7 @@ Four tabs: Capture, Summary, Setup, Backup. Looks and layout are in `UI-SPEC.md`
 ### 4. Backup and app info
 
 - Back up to a file, and restore from one. Restore replaces everything, so it asks for confirmation first.
-- Date of the last backup and the number of expenses added since. Show a reminder after 7 days if there are new expenses.
+- Date of the last backup and the number of expenses added since. Show a reminder on Capture after 7 days if there are new expenses.
 - CSV export for Excel.
 - Appearance: Light or Dark.
 - App version, number of expenses, date of the first expense.

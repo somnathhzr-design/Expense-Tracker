@@ -106,6 +106,19 @@ export function transaction(work) {
   return job;
 }
 
+// Restore. The new data is written to the phone first, so a failure changes nothing.
+export function replaceDatabase(bytes) {
+  const job = queue.then(async () => {
+    await idbRun('readwrite', (s) => s.put(bytes, DB_KEY));
+    load(bytes);
+    savedBytes = bytes;
+  });
+  queue = job.catch(() => {});
+  return job;
+}
+
+export const sqlLibrary = () => SQL;
+
 export function getSetting(key) {
   return query('SELECT value FROM settings WHERE key = ?', [key])[0]?.value ?? null;
 }

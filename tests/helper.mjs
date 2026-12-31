@@ -5,6 +5,8 @@ import { createRequire } from 'node:module';
 const SQL = await createRequire(import.meta.url)('../vendor/sql-wasm.js')();
 const schema = readFileSync(new URL('../docs/schema.sql', import.meta.url), 'utf8');
 
+export { SQL };
+
 export function open() {
   const sql = new SQL.Database();
   sql.exec(schema);
@@ -16,5 +18,5 @@ export function open() {
     st.free();
     return rows;
   };
-  return { run, query };
+  return { run, query, sql };
 }

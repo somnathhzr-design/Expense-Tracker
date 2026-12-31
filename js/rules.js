@@ -52,3 +52,23 @@ export function formatAmount(centavos) {
   const pesos = String(Math.floor(centavos / 100)).replace(/\B(?=(\d{3})+$)/g, ',');
   return `${pesos}.${two(centavos % 100)}`;
 }
+
+// Whole calendar days from one date to another. UTC is safe here: both are plain dates.
+export function daysBetween(from, to) {
+  const day = (iso) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return Date.UTC(y, m - 1, d) / 86400000;
+  };
+  return day(to) - day(from);
+}
+
+// '2026-01-02' -> '2 January 2026'
+export function longDate(iso) {
+  return `${Number(iso.slice(8, 10))} ${monthTitle(iso)}`;
+}
+
+// 'today', 'yesterday' or '9 days ago'
+export function daysAgo(days) {
+  if (days <= 0) return 'today';
+  return days === 1 ? 'yesterday' : `${days} days ago`;
+}

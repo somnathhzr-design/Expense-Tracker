@@ -3,10 +3,12 @@ import { icon } from './icons.js';
 import { query, transaction, getSetting } from './db.js';
 import { el, openDialog, toast } from './ui.js';
 import { RuleError, listCatalog } from './catalog.js';
+import { backupStatus } from './backup.js';
 import { deleteExpense, lastItem, monthToDate, recentExpenses, saveExpense } from './expenses.js';
-import { dayTitle, formatAmount, localDate, localDateTime, monthTitle, parseAmount, shortDate } from './rules.js';
+import { dayTitle, daysAgo, formatAmount, localDate, localDateTime, monthTitle, parseAmount, shortDate } from './rules.js';
 
 const OTHER = 'other';
+const PAY_ICONS = { cash: 'banknote', card: 'credit-card' };
 
 // What is typed so far. It is kept while the user looks at another tab.
 // date null means today, so a form left open past midnight moves to the new day.
@@ -17,11 +19,19 @@ const emptyDraft = () => ({
   text: null, saveToList: false, payment: getSetting('last_payment_method') ?? 'card',
 });
 
-export function drawCapture(redraw) {
+export function resetDraft() {
+  draft = null;
+}
+
+export function drawCapture(redraw, openBackup) {
   draft ??= emptyDraft();
   dropInactive(draft);
   const today = localDate();
+  const backup = backupStatus(query, today);
   return [
+    ...(backup.due ? [el('button', { type: 'button', class: 'remind', onclick: openBackup },
+      el('span', { class: 'grow' }, backup.last ? `Last backup ${daysAgo(backup.days)}` : 'No backup yet'),
+      'Back up', icon('chevron-right', 18))] : []),
     expenseForm(draft, 'Save expense', () => {
       // The category stays, and its item becomes the preselected one next time too.
       draft = { ...emptyDraft(), categoryId: draft.categoryId };
@@ -44,6 +54,8 @@ function latestRows(redraw) {
     el('span', { class: `cat-${e.color}` }, icon(e.icon, 20)),
     el('span', { class: 'sr' }, e.category),
     el('span', { class: 'grow' }, e.name),
+    el('span', { class: 'muted' }, icon(PAY_ICONS[e.payment_method], 18)),
+    el('span', { class: 'sr' }, e.payment_method === 'cash' ? 'Cash' : 'Card'),
     el('span', { class: 'muted small' }, shortDate(e.expense_date)),
     el('span', { class: 'money' }, formatAmount(e.amount))));
 }
@@ -155,14 +167,14 @@ function expenseForm(state, buttonLabel, onSaved) {
   }
   drawPicks();
 
-  const pay = [['cash', 'Cash', 'banknote'], ['card', 'Card', 'credit-card']].map(([value, label, shape]) =>
+  const pay = [['cash', 'Cash'], ['card', 'Card']].map(([value, label]) =>
     el('button', {
       type: 'button', 'aria-label': label, 'aria-pressed': String(state.payment === value), 'data-value': value,
       onclick: () => {
         state.payment = value;
         pay.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
       },
-    }, icon(shape, 24)));
+    }, icon(PAY_ICONS[value], 24)));
 
   const save = el('button', { type: 'submit', class: 'main' }, buttonLabel);
 
