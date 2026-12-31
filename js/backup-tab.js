@@ -4,6 +4,7 @@ import { exportBytes, getSetting, query, replaceDatabase, setSettings, sqlLibrar
 import { el, openDialog, toast, twoPartSwitch } from './ui.js';
 import { RuleError } from './catalog.js';
 import { backupStatus, makeBackup, readBackup } from './backup.js';
+import { runPosting } from './posting.js';
 import { resetDraft } from './capture.js';
 import { dayTitle, daysAgo, localDate, localDateTime, longDate } from './rules.js';
 
@@ -101,6 +102,7 @@ async function openRestore(file, currentTotal, redraw) {
       dialog.close();
       redraw();
       toast(`Restored ${plural(backup.expenses)}`);
+      if (await runPosting()) redraw(); // months missed since the backup
     } catch (err) {
       console.error(err);
       error.textContent = `Not restored, and nothing was changed. ${err.message}`;

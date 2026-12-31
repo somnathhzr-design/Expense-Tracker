@@ -5,6 +5,7 @@ import { el, openDialog, toast } from './ui.js';
 import { RuleError, listCatalog } from './catalog.js';
 import { backupStatus } from './backup.js';
 import { deleteExpense, lastItem, monthToDate, recentExpenses, saveExpense } from './expenses.js';
+import { MSI_MONTHS, installmentAmount, installmentsDue, saveMsi } from './plans.js';
 import { dayTitle, daysAgo, formatAmount, localDate, localDateTime, monthTitle, parseAmount, shortDate } from './rules.js';
 
 const OTHER = 'other';
@@ -17,6 +18,7 @@ let draft = null;
 const emptyDraft = () => ({
   id: null, date: null, amount: '', categoryId: null, itemId: null,
   text: null, saveToList: false, payment: getSetting('last_payment_method') ?? 'card',
+  msi: false, months: null, // MSI: interest-free monthly installments
 });
 
 export function resetDraft() {
@@ -32,12 +34,12 @@ export function drawCapture(redraw, openBackup) {
     ...(backup.due ? [el('button', { type: 'button', class: 'remind', onclick: openBackup },
       el('span', { class: 'grow' }, backup.last ? `Last backup ${daysAgo(backup.days)}` : 'No backup yet'),
       'Back up', icon('chevron-right', 18))] : []),
-    expenseForm(draft, 'Save expense', () => {
+    expenseForm(draft, 'Save expense', (recorded) => {
       // The category stays, and its item becomes the preselected one next time too.
       draft = { ...emptyDraft(), categoryId: draft.categoryId };
       draft.itemId = lastItem(query, draft.categoryId);
       redraw();
-      toast('Expense saved');
+      toast(recorded > 1 ? `MSI purchase saved, ${recorded} installments recorded so far` : recorded ? 'MSI purchase saved' : 'Expense saved');
     }),
     el('section', { class: 'panel', 'aria-label': 'Latest expenses' },
       el('div', { class: 'bar total' },
@@ -53,12 +55,14 @@ function latestRows(redraw) {
   return rows.map((e) => el('button', { type: 'button', class: 'expense', onclick: () => openMenu(e, redraw) },
     el('span', { class: `cat-${e.color}` }, icon(e.icon, 20)),
     el('span', { class: 'sr' }, e.category),
-    el('span', { class: 'grow' }, e.name),
+    el('span', { class: 'grow' }, e.name, msiTag(e)),
     el('span', { class: 'muted' }, icon(PAY_ICONS[e.payment_method], 18)),
     el('span', { class: 'sr' }, e.payment_method === 'cash' ? 'Cash' : 'Card'),
     el('span', { class: 'muted small' }, shortDate(e.expense_date)),
     el('span', { class: 'money' }, formatAmount(e.amount))));
 }
+
+const msiTag = (e) => (e.msi_plan_id ? el('span', { class: 'muted small tag' }, ` MSI ${e.installment_no}/${e.msi_months}`) : null);
 
 // A category or item can be turned off in Setup while the form still holds it.
 function dropInactive(state) {
@@ -75,7 +79,7 @@ function expenseForm(state, buttonLabel, onSaved) {
   const editing = state.id !== null;
   const original = { ...state };
   const catalog = listCatalog(query);
-  const errors = Object.fromEntries(['date', 'amount', 'item', 'text'].map((field) =>
+  const errors = Object.fromEntries(['date', 'amount', 'item', 'text', 'msi'].map((field) =>
     [field, el('p', { class: 'error', role: 'alert' })]));
 
   // Date: an invisible date field lies over the words "Change date".
@@ -86,6 +90,7 @@ function expenseForm(state, buttonLabel, onSaved) {
       state.date = dateInput.value && dateInput.value !== localDate() ? dateInput.value : null;
       if (editing && !dateInput.value) state.date = original.date;
       showDate();
+      drawMsi();
     },
     onclick: () => { try { dateInput.showPicker(); } catch { /* the phone opens it by itself */ } },
   });
@@ -95,12 +100,11 @@ function expenseForm(state, buttonLabel, onSaved) {
     title.textContent = dayTitle(date) + (year === localDate().slice(0, 4) ? '' : ` ${year}`);
     dateInput.value = date;
   };
-  showDate();
 
   const amount = el('input', {
     type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': 'Amount in pesos',
     placeholder: '0.00', value: state.amount,
-    oninput: () => { state.amount = amount.value; errors.amount.textContent = ''; },
+    oninput: () => { state.amount = amount.value; errors.amount.textContent = ''; drawMsi(); },
     onblur: () => {
       const value = parseAmount(amount.value);
       if (value !== null) state.amount = amount.value = formatAmount(value);
@@ -173,8 +177,50 @@ function expenseForm(state, buttonLabel, onSaved) {
       onclick: () => {
         state.payment = value;
         pay.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
+        if (value === 'cash') state.msi = false;
+        drawMsi();
       },
     }, icon(PAY_ICONS[value], 24)));
+
+  // MSI: offered for a new card expense only.
+  const msiButton = el('button', {
+    type: 'button', class: 'plain toggle',
+    onclick: () => { state.msi = !state.msi; drawMsi(); },
+  }, 'MSI');
+  const monthButtons = MSI_MONTHS.map((months) => el('button', {
+    type: 'button', 'aria-label': `${months} months`,
+    onclick: () => { state.months = months; drawMsi(); },
+  }, String(months)));
+  const preview = el('p', { 'aria-live': 'polite' });
+  const msiBox = el('div', { class: 'card msi' },
+    el('div', { class: 'months', role: 'group', 'aria-label': 'Number of months' }, ...monthButtons), preview);
+  function drawMsi() {
+    errors.msi.textContent = '';
+    msiButton.hidden = editing || state.payment !== 'card';
+    msiButton.setAttribute('aria-pressed', String(state.msi));
+    msiBox.hidden = !state.msi;
+    monthButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(MSI_MONTHS[i] === state.months)));
+    preview.replaceChildren(...previewText());
+  }
+  function previewText() {
+    const { months } = state;
+    const total = parseAmount(state.amount);
+    if (!months) return ['How many months?'];
+    if (!total || total < months) return ['Enter the full amount above.'];
+    const today = localDate();
+    const date = state.date ?? today;
+    const each = installmentAmount(total, months, 1);
+    const last = installmentAmount(total, months, months);
+    const due = date > today ? 1 : installmentsDue(date, months, today);
+    return [
+      el('strong', {}, each === last ? `${months} × $${formatAmount(each)}`
+        : `${months - 1} × $${formatAmount(each)}, last $${formatAmount(last)}`),
+      el('span', { class: 'muted' }, ` · first ${date === today ? 'today' : shortDate(date)}, then on the 1st${
+        due > 1 ? ` · ${due} recorded now` : ''}`),
+    ];
+  }
+  showDate();
+  drawMsi();
 
   const save = el('button', { type: 'submit', class: 'main' }, buttonLabel);
 
@@ -186,8 +232,12 @@ function expenseForm(state, buttonLabel, onSaved) {
     const now = localDateTime();
     const values = { ...state, date: state.date ?? now.slice(0, 10), amount: parseAmount(state.amount) };
     try {
-      await transaction((run) => saveExpense({ query, run }, values, now));
-      onSaved();
+      let recorded = 0; // installments, for an MSI purchase
+      await transaction((run) => {
+        if (state.msi) recorded = saveMsi({ query, run }, values, now);
+        else saveExpense({ query, run }, values, now);
+      });
+      onSaved(recorded);
     } catch (err) {
       if (err instanceof RuleError) errors[err.field ?? 'text'].textContent = err.message;
       else {
@@ -210,7 +260,10 @@ function expenseForm(state, buttonLabel, onSaved) {
     errors.item,
     textRow,
     errors.text,
-    el('div', { class: 'pay', role: 'group', 'aria-label': 'Payment method' }, ...pay),
+    state.installment ? null : el('div', { class: 'options' },
+      el('div', { class: 'pay', role: 'group', 'aria-label': 'Payment method' }, ...pay), msiButton),
+    msiBox,
+    errors.msi,
     save);
 }
 
@@ -233,17 +286,19 @@ function openMenu(e, redraw) {
     }),
     button('Edit', () => {
       dialog.close();
-      const form = expenseForm({ ...state(), id: e.id, date: e.expense_date }, 'Save changes', () => {
+      const form = expenseForm({ ...state(), id: e.id, date: e.expense_date, installment: e.installment_no }, 'Save changes', () => {
         editor.close();
         redraw();
         toast('Expense updated');
       });
-      const editor = openDialog('Edit expense', true, form);
+      const editor = openDialog(e.msi_plan_id ? `Edit MSI ${e.installment_no}/${e.msi_months}` : 'Edit expense', true, form);
     }),
     button('Delete', confirmDelete, 'plain danger'));
 
   const confirmDelete = () => actions.replaceChildren(
-    el('p', {}, 'Delete this expense? This cannot be undone.'),
+    el('p', {}, e.msi_plan_id
+      ? 'Delete only this installment? The others stay, and this one does not come back. To stop or delete the whole purchase, use Setup, Recurring and MSI.'
+      : 'Delete this expense? This cannot be undone.'),
     el('div', { class: 'pair' },
       button('Keep it', showActions),
       button('Delete', async (event) => {
@@ -262,6 +317,6 @@ function openMenu(e, redraw) {
 
   showActions();
   const dialog = openDialog(`${e.name}, $${formatAmount(e.amount)}`, true,
-    el('p', { class: 'muted' }, `${dayTitle(e.expense_date)} · ${e.category} · ${e.payment_method === 'cash' ? 'Cash' : 'Card'}`),
+    el('p', { class: 'muted' }, `${dayTitle(e.expense_date)} · ${e.category} · ${e.payment_method === 'cash' ? 'Cash' : 'Card'}${e.msi_plan_id ? ` · MSI ${e.installment_no}/${e.msi_months}` : ''}`),
     error, actions);
 }

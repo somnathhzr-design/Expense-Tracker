@@ -3,6 +3,8 @@ import { icon } from './icons.js';
 import { query, transaction } from './db.js';
 import { el, openDialog, toast, twoPartSwitch } from './ui.js';
 import * as catalog from './catalog.js';
+import { deletePlan, listPlans, stopPlan } from './plans.js';
+import { formatAmount, longDate } from './rules.js';
 
 const COLORS = ['blue', 'green', 'amber', 'red', 'purple', 'teal', 'gray'];
 const ICONS = [
@@ -24,7 +26,7 @@ export function drawSetup(onChange) {
       section, (value) => { section = value; redraw(); }),
   ];
   if (section === 'plans') {
-    return [...top, el('p', { class: 'card muted' }, 'MSI plans arrive in step 5 and recurring expenses in step 6.')];
+    return [...top, ...drawPlans()];
   }
   const all = catalog.listCatalog(query);
   const on = all.filter((c) => c.active);
@@ -43,6 +45,75 @@ export function drawSetup(onChange) {
     ] : []),
     el('p', { class: 'muted small' }, 'Tap an item to rename it or turn it off. Past expenses keep their category.'),
   ];
+}
+
+function drawPlans() {
+  const plans = listPlans(query);
+  const running = plans.filter((p) => p.state === 'running');
+  const ended = plans.filter((p) => p.state !== 'running');
+  return [
+    el('h2', {}, 'Recurring'),
+    el('p', { class: 'card muted' }, 'Recurring expenses arrive in step 6.'),
+    el('h2', {}, 'MSI plans'),
+    running.length
+      ? el('div', { class: 'card list' }, ...running.map(drawPlan))
+      : el('p', { class: 'card muted' }, 'No plans running. To add one, choose card and MSI in Capture.'),
+    ...(ended.length ? [el('h2', {}, 'Ended MSI plans'), el('div', { class: 'card list' }, ...ended.map(drawPlan))] : []),
+  ];
+}
+
+const planStatus = (p) => `${p.installments_added} of ${p.months} recorded${p.state === 'stopped' ? ', stopped' : ''}`;
+
+function drawPlan(p) {
+  return el('button', { type: 'button', class: p.state === 'running' ? 'plan' : 'plan ended', onclick: () => openPlan(p) },
+    el('span', { class: 'bar' }, el('span', { class: 'grow' }, p.name), el('span', { class: 'figure' }, `$${formatAmount(p.each)} a month`)),
+    el('span', { class: 'segments', 'aria-hidden': 'true' },
+      ...Array.from({ length: p.months }, (_, i) => el('span', { class: i < p.installments_added ? 'done' : undefined }))),
+    el('span', { class: 'bar muted small' }, el('span', {}, planStatus(p)),
+      el('span', {}, p.state === 'running' ? `$${formatAmount(p.left)} left` : p.state === 'complete' ? 'Complete' : `$${formatAmount(p.left)} cancelled`)));
+}
+
+function openPlan(p) {
+  const error = el('p', { class: 'error', role: 'alert' });
+  const actions = el('div', { class: 'stack' });
+  const button = (label, onclick, kind = 'plain') => el('button', { type: 'button', class: kind, onclick }, label);
+  const fact = (name, value) => el('div', {}, el('dt', {}, name), el('dd', {}, value));
+
+  async function commit(work, message) {
+    actions.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    try {
+      await transaction((run) => work({ query, run }, p.id));
+      dialog.close();
+      redraw();
+      toast(message);
+    } catch (err) {
+      console.error(err);
+      error.textContent = `Nothing was changed. ${err.message}`;
+      showActions();
+    }
+  }
+  const confirm = (question, label, work, message) => actions.replaceChildren(
+    el('p', {}, question),
+    el('div', { class: 'pair' }, button('Keep it', showActions), button(label, () => commit(work, message), 'plain danger')));
+  function showActions() {
+    actions.replaceChildren(
+      ...(p.state === 'running' ? [button('Stop plan', () => confirm(
+        `Stop this plan? The remaining $${formatAmount(p.left)} is cancelled, and the installments already recorded stay. A stopped plan cannot be started again.`,
+        'Stop plan', stopPlan, 'Plan stopped'))] : []),
+      button('Delete plan', () => confirm(
+        'Delete this plan and every installment it recorded? Totals of past months change. This cannot be undone.',
+        'Delete all', deletePlan, 'Plan deleted'), 'plain danger'));
+  }
+
+  showActions();
+  const dialog = openDialog(p.name, true,
+    el('dl', { class: 'card' },
+      fact('Bought', longDate(p.purchase_date)),
+      fact('Category', p.category),
+      fact('Full amount', `$${formatAmount(p.total_amount)}`),
+      fact('Installments', planStatus(p)),
+      fact(p.state === 'stopped' ? 'Cancelled' : 'Left', `$${formatAmount(p.left)}`)),
+    error, actions);
 }
 
 function drawCategory(c, position, total) {

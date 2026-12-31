@@ -72,3 +72,10 @@ export function daysAgo(days) {
   if (days <= 0) return 'today';
   return days === 1 ? 'yesterday' : `${days} days ago`;
 }
+
+// The 1st of the month that comes `months` after a date: ('2026-01-31', 1) -> '2026-02-01'
+export function addMonths(iso, months) {
+  const [y, m] = iso.split('-').map(Number);
+  const index = y * 12 + (m - 1) + months;
+  return `${Math.floor(index / 12)}-${two((index % 12) + 1)}-01`;
+}

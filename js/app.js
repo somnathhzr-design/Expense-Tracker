@@ -1,13 +1,14 @@
 import { icon } from './icons.js';
 import { openDatabase, query, transaction, getSetting } from './db.js';
-import { el } from './ui.js';
+import { el, toast } from './ui.js';
+import { runPosting } from './posting.js';
 import { removeTestSettings } from './backup.js';
 import { drawBackup } from './backup-tab.js';
 import { drawCapture } from './capture.js';
 import { drawSetup } from './setup.js';
 import { localDate, monthTitle } from './rules.js';
 
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const TABS = [
   { id: 'capture', label: 'Capture', icon: 'circle-plus', draw: () => drawCapture(() => show('capture'), () => show('backup')) },
   { id: 'summary', label: 'Summary', icon: 'chart-pie', draw: drawSummary },
@@ -57,6 +58,16 @@ function drawInstall() {
       'Always use the icon. Safari and the app keep separate data, so expenses entered in one do not appear in the other.'));
 }
 
+async function post() {
+  try {
+    const added = await runPosting();
+    if (added) toast(added === 1 ? '1 monthly expense added' : `${added} monthly expenses added`);
+  } catch (err) {
+    console.error(err);
+    toast(`Monthly expenses were not added. ${err.message}`);
+  }
+}
+
 async function start() {
   if (inSafariTab()) {
     drawInstall();
@@ -77,13 +88,16 @@ async function start() {
   } catch (err) {
     console.error(err); // neither is needed to use the app
   }
+  await post();
   tabBar.hidden = false;
   show(current);
 }
 
-// Redraw on return to the app, so the date is right after midnight.
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && !tabBar.hidden) show(current);
+// On return to the app: add what is due, and redraw so the date is right after midnight.
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || tabBar.hidden) return;
+  await post();
+  show(current);
 });
 
 start();

@@ -4,10 +4,11 @@ import { RuleError, cleanText, sameName, saveItem, setItemActive } from './catal
 
 const SELECT = `
   SELECT e.*, COALESCE(i.name, e.description) AS name,
-         c.name AS category, c.icon, c.color
+         c.name AS category, c.icon, c.color, p.months AS msi_months
     FROM expenses e
     JOIN categories c ON c.id = e.category_id
-    LEFT JOIN items i ON i.id = e.item_id`;
+    LEFT JOIN items i ON i.id = e.item_id
+    LEFT JOIN msi_plans p ON p.id = e.msi_plan_id`;
 
 export function recentExpenses(query, limit = 8) {
   return query(`${SELECT} ORDER BY e.expense_date DESC, e.id DESC LIMIT ?`, [limit]);
@@ -26,38 +27,39 @@ export function lastItem(query, categoryId) {
                  ORDER BY e.id DESC LIMIT 1`, [categoryId])[0]?.id ?? null;
 }
 
-// `text` is a string for a free-text expense ("Other…") and null when a list item is chosen.
-// Without an id it adds an expense and remembers the payment method for the next one.
-export function saveExpense({ query, run }, e, now) {
-  const today = now.slice(0, 10);
+// Checks what was typed. Returns the item, or the description of a free-text expense.
+// `text` is a string for free text ("Other…") and null when a list item is chosen.
+export function checkExpense(db, e, today) {
   if (e.amount === null) throw new RuleError('Enter an amount, such as 85 or 1,284.50.', 'amount');
   if (e.amount <= 0) throw new RuleError('The amount must be more than zero.', 'amount');
   if (e.amount > MAX_AMOUNT) throw new RuleError('The amount is too large.', 'amount');
   if (e.date > today) throw new RuleError('The date cannot be in the future.', 'date');
   if (!e.categoryId) throw new RuleError('Choose a category.', 'item');
-
-  let { itemId } = e;
-  let description = null;
-  if (e.text !== null) {
-    itemId = null;
-    description = cleanText(e.text, 'text');
-    if (e.saveToList) {
-      itemId = findOrAddItem({ query, run }, e.categoryId, description);
-      description = null;
-    }
-  } else if (!itemId) {
-    throw new RuleError('Choose an item.', 'item');
+  if (e.text === null) {
+    if (!e.itemId) throw new RuleError('Choose an item.', 'item');
+    return { itemId: e.itemId, description: null };
   }
+  const description = cleanText(e.text, 'text');
+  if (!e.saveToList) return { itemId: null, description };
+  return { itemId: findOrAddItem(db, e.categoryId, description), description: null };
+}
 
+export function rememberPayment({ run }, payment) {
+  run("UPDATE settings SET value = ? WHERE key = 'last_payment_method'", [payment]);
+}
+
+// Without an id it adds an expense and remembers the payment method for the next one.
+export function saveExpense(db, e, now) {
+  const { itemId, description } = checkExpense(db, e, now.slice(0, 10));
   const values = [e.date, e.amount, e.categoryId, itemId, description, e.payment];
   if (e.id) {
-    run(`UPDATE expenses SET expense_date = ?, amount = ?, category_id = ?, item_id = ?,
-                description = ?, payment_method = ? WHERE id = ?`, [...values, e.id]);
+    db.run(`UPDATE expenses SET expense_date = ?, amount = ?, category_id = ?, item_id = ?,
+                   description = ?, payment_method = ? WHERE id = ?`, [...values, e.id]);
     return;
   }
-  run(`INSERT INTO expenses (expense_date, amount, category_id, item_id, description, payment_method, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`, [...values, now]);
-  run("UPDATE settings SET value = ? WHERE key = 'last_payment_method'", [e.payment]);
+  db.run(`INSERT INTO expenses (expense_date, amount, category_id, item_id, description, payment_method, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?)`, [...values, now]);
+  rememberPayment(db, e.payment);
 }
 
 // An item with that name may already be in the list. Use it, and turn it on if it was off.

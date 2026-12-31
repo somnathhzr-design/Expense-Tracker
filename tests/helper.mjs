@@ -7,9 +7,10 @@ const schema = readFileSync(new URL('../docs/schema.sql', import.meta.url), 'utf
 
 export { SQL };
 
-export function open() {
-  const sql = new SQL.Database();
-  sql.exec(schema);
+export function open(bytes) {
+  const sql = new SQL.Database(bytes);
+  if (bytes) sql.run('PRAGMA foreign_keys = ON');
+  else sql.exec(schema);
   const run = (text, params = []) => sql.run(text, params);
   const query = (text, params = []) => {
     const st = sql.prepare(text, params);
