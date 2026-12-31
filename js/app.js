@@ -6,12 +6,12 @@ import { removeTestSettings } from './backup.js';
 import { drawBackup } from './backup-tab.js';
 import { drawCapture } from './capture.js';
 import { drawSetup } from './setup.js';
-import { localDate, monthTitle } from './rules.js';
+import { drawSummary, showCurrentMonth } from './summary-tab.js';
 
-const VERSION = '0.8.1';
+const VERSION = '0.9.0';
 const TABS = [
   { id: 'capture', label: 'Capture', icon: 'circle-plus', draw: () => drawCapture(() => show('capture'), () => show('backup')) },
-  { id: 'summary', label: 'Summary', icon: 'chart-pie', draw: drawSummary },
+  { id: 'summary', label: 'Summary', icon: 'chart-pie', draw: () => drawSummary(() => show('summary'), () => show('capture')) },
   { id: 'setup', label: 'Setup', icon: 'sliders-horizontal', draw: () => drawSetup(() => show('setup')) },
   { id: 'backup', label: 'Backup', icon: 'archive', draw: () => drawBackup(VERSION, () => show('backup')) },
 ];
@@ -24,7 +24,7 @@ function show(id) {
   tabBar.replaceChildren(...TABS.map((t) => el('button', {
     type: 'button',
     'aria-current': t.id === id ? 'page' : undefined,
-    onclick: () => { show(t.id); screen.scrollTop = 0; },
+    onclick: () => { showCurrentMonth(); show(t.id); screen.scrollTop = 0; },
   }, icon(t.icon, 24), t.label)));
   const scroll = screen.scrollTop;
   screen.className = id;
@@ -33,13 +33,6 @@ function show(id) {
 }
 
 const note = (text) => el('p', { class: 'card muted' }, text);
-
-function drawSummary() {
-  return [
-    el('h1', {}, monthTitle(localDate())),
-    note('The monthly summary arrives in step 7.'),
-  ];
-}
 
 // Safari and the Home Screen app keep separate data on an iPhone, so the Safari tab
 // only shows how to install and never creates a database.

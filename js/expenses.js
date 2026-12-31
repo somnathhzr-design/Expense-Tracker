@@ -1,5 +1,5 @@
 // Rules for recording expenses. No screen code here, so the rules can be tested.
-import { MAX_AMOUNT } from './rules.js';
+import { MAX_AMOUNT, addMonths } from './rules.js';
 import { RuleError, cleanText, sameName, saveItem, setItemActive } from './catalog.js';
 
 const SELECT = `
@@ -16,6 +16,16 @@ export function recentExpenses(query, today, least = 8) {
     WHERE e.expense_date >= ?
        OR e.id IN (SELECT id FROM expenses ORDER BY expense_date DESC, id DESC LIMIT ?)
     ORDER BY e.expense_date DESC, e.id DESC`, [`${today.slice(0, 7)}-01`, least]);
+}
+
+// The expenses of one month (`month` is its 1st day), for some categories or one payment method.
+export function monthExpenses(query, month, { categoryIds = null, payment = null }) {
+  return query(`${SELECT}
+    WHERE e.expense_date >= ? AND e.expense_date < ?
+      ${categoryIds ? `AND e.category_id IN (${categoryIds.map(() => '?').join(', ')})` : ''}
+      ${payment ? 'AND e.payment_method = ?' : ''}
+    ORDER BY e.expense_date DESC, e.id DESC`,
+  [month, addMonths(month, 1), ...(categoryIds ?? []), ...(payment ? [payment] : [])]);
 }
 
 // Total of the month that contains `today`, up to that day.

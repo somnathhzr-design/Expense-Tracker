@@ -88,13 +88,13 @@ After saving: clear the amount, turn MSI and Recurring off, set the date back to
 
 ### Monthly summary
 
-Image: `2-summary`
+Images: `2-summary`, `2b-summary-payment`
 
 - Month title between two arrows. The right arrow is disabled on the current month.
 - Donut 208 px across with a 28 px ring and small gaps between slices, largest first, starting at the top. The center shows the total and the comparison with the previous month.
 - Category rows: color square, name, percentage, amount, chevron.
 - Bar chart card: value above each bar, month initial below, selected month in `accent`, the others in `bar`.
-- A two-part switch, "Summed up" and "By payment method", follows the owner's request of 31 December 2026. It is not drawn yet.
+- A two-part switch under the title: "Summed up" and "By payment method". By payment method, the donut and its rows show cash and card, a second card lists the categories with a split bar and both amounts, and the 12 bars are stacked with a key (cash at the bottom).
 - A month with no expenses shows "No expenses in this month" in place of the donut and list.
 
 ### Setup

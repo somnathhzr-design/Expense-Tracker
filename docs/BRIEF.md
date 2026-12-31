@@ -33,8 +33,8 @@ Four tabs: Capture, Summary, Setup, Backup. Looks and layout are in `UI-SPEC.md`
 - Month chooser, set to the current month. Past months can be selected; future months cannot.
 - Month total, and the difference from the previous month. For the current month, compare with the previous month up to the same day. For a past month, compare full months.
 - Donut chart by category. With more than eight categories, show the top seven and group the remainder as "Rest".
-- Amount and percentage per category, largest first. Tap a category to see its expenses for that month.
-- A switch shows the month either summed up or by payment method (cash and card). Requested by the owner on 31 December 2026. Show the owner the layout in step 7, because it has no mockup.
+- Amount and percentage per category, largest first. Tap a category, or cash or card, to see its expenses for that month, and tap one of those to edit, delete or repeat it. Amounts here are rounded to whole pesos; the expenses behind them show centavos.
+- A switch shows the month either summed up or by payment method (cash and card). Requested by the owner on 31 December 2026. Layout approved the same day: `docs/mockups/2b-summary-payment`.
 - Bar chart of 12 months ending with the current month. Tap a bar to open that month.
 
 ### 3. Setup

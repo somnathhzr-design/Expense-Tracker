@@ -43,14 +43,22 @@ function latestRows(today, redraw) {
   const rows = recentExpenses(query, today);
   const firstOlder = rows.find((e) => e.expense_date.slice(0, 7) < today.slice(0, 7));
   if (!rows.length) return [el('p', { class: 'muted' }, 'No expenses yet.')];
-  return rows.flatMap((e) => [e === firstOlder ? el('p', { class: 'muted small older' }, 'Earlier months') : null, el('button', { type: 'button', class: 'expense', onclick: () => openMenu(e, redraw) },
+  return rows.flatMap((e) => [
+    e === firstOlder ? el('p', { class: 'muted small older' }, 'Earlier months') : null,
+    expenseRow(e, () => openMenu(e, redraw, redraw)),
+  ]).filter(Boolean);
+}
+
+// One expense in a list, here and on the Summary tab.
+export function expenseRow(e, onclick) {
+  return el('button', { type: 'button', class: 'expense', onclick },
     el('span', { class: `cat-${e.color}` }, icon(e.icon, 20)),
     el('span', { class: 'sr' }, e.category),
     el('span', { class: 'grow' }, e.name, msiTag(e)),
     el('span', { class: `pay-${e.payment_method}` }, icon(PAY_ICONS[e.payment_method], 18)),
     el('span', { class: 'sr' }, e.payment_method === 'cash' ? 'Cash' : 'Card'),
     el('span', { class: 'muted small' }, shortDate(e.expense_date)),
-    el('span', { class: 'money' }, formatAmount(e.amount)))]).filter(Boolean);
+    el('span', { class: 'money' }, formatAmount(e.amount)));
 }
 
 const msiTag = (e) => (e.msi_plan_id ? el('span', { class: 'muted small tag' }, ` MSI ${e.installment_no}/${e.msi_months}`) : null);
@@ -65,8 +73,8 @@ function dropInactive(state) {
   if (!category?.items.some((i) => i.id === state.itemId && i.active)) state.itemId = null;
 }
 
-// Tapping an expense in the list.
-function openMenu(e, redraw) {
+// Tapping an expense in a list. `redraw` runs after a change, `openCapture` after Repeat.
+export function openMenu(e, redraw, openCapture) {
   const error = el('p', { class: 'error', role: 'alert' });
   const actions = el('div', { class: 'stack' });
   const button = (label, onclick, kind = 'plain') => el('button', { type: 'button', class: kind, onclick }, label);
@@ -79,7 +87,7 @@ function openMenu(e, redraw) {
     button('Repeat today', () => {
       draft = state();
       dialog.close();
-      redraw();
+      openCapture();
       toast('Form filled. Check it, then save.');
     }),
     button('Edit', () => {
