@@ -17,13 +17,19 @@ Define the colors once as CSS variables, and switch them with an attribute on th
 | `muted` | Secondary text | `#5d6b78` | `#9aa7b3` |
 | `line` | Borders, unfilled MSI segments | `#cfd5db` | `#2c3844` |
 | `divider` | Lines between rows | `#dfe3e7` | `#2c3844` |
-| `accent` | Main button, links, selected text | `#2b59d6` | `#6d93ff` |
+| `accent` | Main button, links, current tab | `#2b59d6` | `#6d93ff` |
 | `on-accent` | Text on the main button | `#ffffff` | `#0b1220` |
-| `tint` | Background of anything selected | `#dfe7fb` | `#223358` |
+| `tint` | Background of the reminder and update bars | `#dfe7fb` | `#223358` |
+| `glow` | Outline of the field or button in focus | `#ffd60a` | `#ffd60a` |
+| `edge` | Thin dark line inside that outline | `#15202b` | `#10161c` |
+| `pick` | Background of anything selected | `#ffe45c` | `#4a3f00` |
+| `pick-ink` | Text on it | `#15202b` | `#ffd60a` |
+| `pick-line` | Its border | `#a07c00` | `#ffd60a` |
+| `keep` | Background of the chosen cash or card icon | `#dfe3e7` | `#33414e` |
 | `bar` | Past months in the bar chart | `#a9b6c6` | `#4a5a6a` |
 | `disabled` | Unavailable arrows | `#a9b3bc` | `#4f5c68` |
 
-**One accent color, two uses.** Solid `accent` is only for the main action on a screen ("Save expense", "Back up now") and for chart data. Anything selected uses a `tint` background with `accent` text. Do not use black for selected buttons.
+**One accent color, two uses.** Solid `accent` is only for the main action on a screen ("Save expense", "Back up now") and for chart data. Anything selected uses a `pick` background with `pick-ink` text: yellow, at the owner's request of 31 December 2026, so the mockups still show it in blue. Do not use black for selected buttons.
 
 ### Category colors
 
@@ -53,12 +59,12 @@ Always show a category's name with its color, never the color alone.
 
 - **Card:** `surface` background, 1 px `line` border, 10 px corners.
 - **Main button:** full width, 50 px high, solid `accent`, 10 px corners.
-- **Toggle button:** 44 to 46 px high, 10 px corners. Off: `surface`, `ink` text, `line` border. On: `tint`, `accent` text and border.
-- **Two-part switch** (Setup sections, Appearance): 44 px high, selected half in `tint` with `accent` text.
+- **Toggle button:** 44 to 46 px high, 10 px corners. Off: `surface`, `ink` text, `line` border. On: `pick`, `pick-ink` text, `pick-line` border.
+- **Two-part switch** (Setup sections, Appearance): 44 px high, selected half in `pick` with `pick-ink` text.
 - **List row:** 46 px high at least, 60 px with a second line.
 - **Tab bar:** fixed at the bottom, four tabs with icon and label, selected tab in `accent`. Add the iPhone's bottom safe area to its height.
 - Every tappable element is at least 44 px high. Icon-only buttons need a spoken label, such as "Cash" or "Previous month".
-- Show a visible focus outline, and respect the phone's Reduce Motion setting.
+- Show a visible focus outline (`glow` with an `edge` line), and respect the phone's Reduce Motion setting.
 
 ## Formats
 
@@ -78,7 +84,7 @@ Top to bottom:
 2. Amount field with `$` and `MXN`. It opens the decimal keypad.
 3. Category and Item dropdowns, native `select` elements, with widths in the ratio 1.2 to 1. The category icon shows inside its field.
 4. If "Other…" is chosen: text field and "Save to my list" checkbox.
-5. Cash and card icons, MSI (card only), Recurring. Cash is always green (`green`) and card blue (`blue`), here, in lists and in the Summary. The selected one has a `tint` background and an outline in its own color.
+5. Cash and card icons, MSI (card only), Recurring. Cash is always green (`green`) and card blue (`blue`), here, in lists and in the Summary. The chosen one keeps its color on a `keep` background, and the other is `muted`. It has no outline, so nothing looks active when Capture opens.
 6. If MSI is on: six month buttons, and a preview such as "12 × $1,000.00 · first today, then on the 1st". If the last installment differs, show it too.
 7. If Recurring is on: a Monthly and Weekly switch, "Every month" with minus and plus, and an end date.
 8. "Clear" (plain) and "Save expense" side by side. Clear empties the form and sets the date to today; cash or card stays. Requested by the owner on 31 December 2026.
