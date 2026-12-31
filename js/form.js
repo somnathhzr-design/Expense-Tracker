@@ -25,7 +25,8 @@ export const emptyDraft = () => ({
 //   expense       edits one recorded expense
 //   addRecurring  Setup: a new recurring expense
 //   recurring     Setup: edits a recurring expense, which changes only future ones
-export function expenseForm(state, mode, onSaved) {
+// onClear: if given, a Clear button stands beside the save button.
+export function expenseForm(state, mode, onSaved, onClear = null) {
   const editing = mode === 'expense' || mode === 'recurring';
   const original = { ...state };
   const catalog = listCatalog(query);
@@ -289,5 +290,5 @@ export function expenseForm(state, mode, onSaved) {
     errors.msi,
     recurringBox,
     errors.recurring,
-    save);
+    onClear ? el('div', { class: 'pair' }, el('button', { type: 'button', class: 'plain clear', onclick: onClear }, 'Clear'), save) : save);
 }

@@ -2,21 +2,21 @@
 // Each file has a fingerprint, and a copy is used only if every file matches, so the app can
 // never run with files from two versions. If one does not match, the old copy stays in use.
 /* files */
-const CACHE = 'expense-tracker-41893c0cbcd5';
+const CACHE = 'expense-tracker-c960ac57c66f';
 const FILES = {
   'index.html': 'sha256-NRprwhbbtGok0t0mtdglkkmD3UbSdNG97VK8n6TtjDk=',
   'manifest.webmanifest': 'sha256-hJpjDXvxRXHZ7c77UkXu9ZxUHdLa9jzcbuUrlPsVFOk=',
   'docs/schema.sql': 'sha256-I6lYmRVT8YCoYfiRQzlpAkTY4tEbsIf+PeHMxNydR2w=',
-  'css/app.css': 'sha256-FT4TQH6ToMDMCdOcd+WBYZhXM/dSPSA6Y2cc3fUM5kk=',
-  'js/app.js': 'sha256-iNxb9Fkh7uyGagG0BAdnHIGt1orjpOGl9Kiom3XHLFE=',
+  'css/app.css': 'sha256-N7z5H1/m/QTTtyhSL5sPVLkjw3PwiJdRamYhORc/dWM=',
+  'js/app.js': 'sha256-HoUMy9femIZVTCeT78uZKn/UdWIhOPUX5CHZkMcSURM=',
   'js/backup-tab.js': 'sha256-OiLQFkuXjRuFFsH4IwPQPZ/afafKxuKgFNTYfUDTWgc=',
   'js/backup.js': 'sha256-xiUbPom8008uw0keqgUyaU6LGbwWmAAjkGZCwv3u010=',
-  'js/capture.js': 'sha256-XUf6lPtFI48FVnVDnLJxuMhTyby+6HIcTDuSdALZxU4=',
+  'js/capture.js': 'sha256-WMZ/paJzSoj98jQVnirYbblc9J/lIb3weD48Bd5xHlw=',
   'js/catalog.js': 'sha256-e8egIbPMYxxS5XrjXMyLfne2FyH8kwgDbsBxX+Ure8E=',
   'js/csv.js': 'sha256-EC4a0SCE0buStwGc9riLqGhyM+x8wsDWzdM89bkUdwE=',
   'js/db.js': 'sha256-0BcXHkxKQUOiGLYxIIOfjOO/OIPxPp7Embk7cXaZJR4=',
   'js/expenses.js': 'sha256-PxSuIxOeLgzkPWCXJMk0qpLKm1/iMd8I6YZnzLPUgKE=',
-  'js/form.js': 'sha256-aI+OgZHFLXZb4PaLE+f7repFAZZnKu5GZyqzGb+o34o=',
+  'js/form.js': 'sha256-Iei8sqDJZ7pvG+HW4kQKWGjRdO+JEMY2zsuH1iYf+cM=',
   'js/icons.js': 'sha256-liWiFtR0f6Jizc9Gsd3Dt2zaIUOVHb6J7SLVjsPvHo4=',
   'js/migrate.js': 'sha256-OvtnyjEr6628n7aMHFJt0PRyfnRvqU6x0glSyUWziT8=',
   'js/offline.js': 'sha256-mAvxsS6A0Nuk4UM2w+FvUGMfgte3mKB1OEu4rma9XHg=',
@@ -30,7 +30,7 @@ const FILES = {
   'js/summary.js': 'sha256-Y0EUJJzJ2KpLK2PETZ9LAhWNAw0apcCTwWZpepENouQ=',
   'js/swipe.js': 'sha256-bro26zud/nzPVDTOSx1oUVI+uz13lfMZAiHqp9DRLGY=',
   'js/theme.js': 'sha256-pjC7ptM6GEsoYSuYhHAVa6U/oQb3GN60S38+hTMDArU=',
-  'js/ui.js': 'sha256-8yZlXpv+pYBVJIzOt1uZt+OvsYevuBmfnaSCYPA/16I=',
+  'js/ui.js': 'sha256-nuUsuI19HWlp+zC0zxQpt2hKVHs0DYzoWZ1VEy3SNbQ=',
   'vendor/sql-wasm.js': 'sha256-1qnMI07xEExJ1cN1a8XIXjEiE+nQcv3NtFIwiaUdD80=',
   'vendor/sql-wasm.wasm': 'sha256-aRj9VMEZIBG4WvA2WoGUEShbtVebmuanMId4oXUKJ2U=',
   'fonts/barlow-400.woff2': 'sha256-7No97OzqaRjRk4esidqgSPrTRcu7QqvbyKFRpr3PXjo=',

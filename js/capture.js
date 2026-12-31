@@ -31,6 +31,10 @@ export function drawCapture(redraw, openBackup) {
       draft.itemId = lastItem(query, draft.categoryId);
       redraw();
       toast(message);
+    }, () => {
+      // Only the form is emptied. Cash or card stays as chosen.
+      draft = { ...emptyDraft(), payment: draft.payment };
+      redraw();
     }),
     el('section', { class: 'panel', 'aria-label': 'Latest expenses' },
       el('div', { class: 'bar total' },

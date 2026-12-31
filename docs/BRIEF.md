@@ -19,7 +19,7 @@ Four tabs: Capture, Summary, Setup, Backup. Looks and layout are in `UI-SPEC.md`
 ### 1. Capture
 
 - Today's date and weekday at the top. The expense date defaults to today. It can be moved back, but never into the future.
-- Entry order: amount, category, item, payment, save.
+- Entry order: amount, category, item, payment, save. Clear, beside save, empties the form.
 - Category and item are two dropdown lists side by side. The item list shows only active items of the chosen category, and ends with "Other…".
 - "Other…" opens a text field and a "Save to my list" checkbox. If checked, saving the expense also creates the item in that category.
 - Cash or card is a two-icon toggle that remembers the last choice.

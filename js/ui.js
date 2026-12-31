@@ -31,7 +31,30 @@ export function twoPartSwitch(label, options, selected, onpick) {
     }, text)));
 }
 
-// A form or menu over the screen. It sits at the top, clear of the iPhone keyboard.
+// Popups sit in the middle of the part of the screen that is visible. The iPhone keypad covers
+// the page without resizing it; only visualViewport tells how much is left. The CSS uses these
+// values, so an open popup moves up with the keypad and back down when it closes.
+const view = window.visualViewport;
+function fitPopups() {
+  const root = document.documentElement;
+  if (view.scale > 1.01) return; // zoomed in by hand
+  const keypad = window.innerHeight - view.height > 120;
+  root.classList.toggle('keypad', keypad);
+  root.style.setProperty('--view-top', `${keypad ? view.offsetTop : 0}px`);
+  root.style.setProperty('--view-height', keypad ? `${view.height}px` : '100dvh');
+  const field = document.activeElement;
+  const dialog = keypad && field.closest?.('dialog');
+  if (!dialog || !field.matches('input')) return;
+  // In a popup too tall for the space left, bring the field being typed in into sight.
+  const box = dialog.getBoundingClientRect();
+  const at = field.getBoundingClientRect();
+  if (at.bottom > box.bottom - 12) dialog.scrollTop += at.bottom - box.bottom + 24;
+  else if (at.top < box.top + 12) dialog.scrollTop -= box.top - at.top + 24;
+}
+view?.addEventListener('resize', fitPopups);
+view?.addEventListener('scroll', fitPopups);
+
+// A form or menu over the screen.
 export function openDialog(title, focusTitle, ...content) {
   const dialog = el('dialog', { 'aria-label': title });
   dialog.append(el('div', { class: 'stack' },

@@ -81,12 +81,14 @@ Top to bottom:
 5. Cash and card icons, MSI (card only), Recurring. Cash is always green (`green`) and card blue (`blue`), here, in lists and in the Summary. The selected one has a `tint` background and an outline in its own color.
 6. If MSI is on: six month buttons, and a preview such as "12 × $1,000.00 · first today, then on the 1st". If the last installment differs, show it too.
 7. If Recurring is on: a Monthly and Weekly switch, "Every month" with minus and plus, and an end date.
-8. "Save expense".
+8. "Clear" (plain) and "Save expense" side by side. Clear empties the form and sets the date to today; cash or card stays. Requested by the owner on 31 December 2026.
 9. Month total to date and the month's expenses, on a `surface` panel that scrolls by itself.
 
 Swiping an expense left uncovers three 56 px icon buttons: edit (`accent`), repeat (`gray`) and delete (`red`). One row is open at a time, and touching anything else closes it.
 
 After saving: clear the amount, turn MSI and Recurring off, set the date back to today, update the list and total, and confirm with a short message. If the amount or the free-text name is missing, say so next to the field.
+
+Popups, on every tab, open in the middle of the visible screen. When the keypad opens they move up to stay above it, and scroll inside if they are too tall.
 
 ### Monthly summary
 
