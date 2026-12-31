@@ -4,7 +4,7 @@ import { exportBytes, getSetting, query, replaceDatabase, setSettings, sqlLibrar
 import { el, openDialog, toast, twoPartSwitch } from './ui.js';
 import { RuleError } from './catalog.js';
 import { backupStatus, makeBackup, readBackup } from './backup.js';
-import { purgeExpenses, purgePreview } from './purge.js';
+import { latestPurgeDate, purgeExpenses, purgePreview } from './purge.js';
 import { runPosting } from './posting.js';
 import { resetDraft } from './capture.js';
 import { dayTitle, daysAgo, formatAmount, localDate, localDateTime, longDate } from './rules.js';
@@ -38,7 +38,7 @@ export function drawBackup(version, redraw) {
       picker,
       el('button', { type: 'button', class: 'row tall', onclick: () => openPurge(redraw) },
         el('span', { class: 'danger' }, icon('trash-2', 22)),
-        el('span', {}, 'Purge old expenses', el('span', { class: 'sub' }, 'Deletes expenses up to a date you choose')))),
+        el('span', {}, 'Purge old expenses', el('span', { class: 'sub' }, 'Deletes expenses older than 12 months')))),
     el('h2', {}, 'Appearance'),
     twoPartSwitch('Appearance', [['light', 'Light'], ['dark', 'Dark']], getSetting('theme'), async (value) => {
       try {
@@ -128,11 +128,17 @@ async function openRestore(file, currentTotal, redraw) {
 }
 
 function openPurge(redraw) {
-  let upTo = null;
+  const latest = latestPurgeDate(localDate());
+  const kept = `The last 12 months are always kept, so the latest date is ${longDate(latest)}.`;
+  if (!purgePreview(query, latest).expenses) {
+    openDialog('Nothing to purge yet', true, el('p', {}, `There are no expenses up to ${longDate(latest)}. The last 12 months are always kept.`));
+    return;
+  }
+  let upTo = latest;
   const dateLabel = el('span', {});
   const dateInput = el('input', {
-    type: 'date', 'aria-label': 'Purge up to', max: localDate(),
-    onchange: () => { upTo = dateInput.value || null; draw(); },
+    type: 'date', 'aria-label': 'Purge up to', max: latest, value: latest,
+    onchange: () => { upTo = dateInput.value || latest; dateInput.value = upTo; draw(); },
     onclick: () => { try { dateInput.showPicker(); } catch { /* the phone opens it by itself */ } },
   });
   const body = el('div', { class: 'stack' });
@@ -140,12 +146,12 @@ function openPurge(redraw) {
   const fact = (name, value) => el('div', {}, el('dt', {}, name), el('dd', {}, value));
 
   function draw(confirming = false, problem = '') {
-    dateLabel.textContent = upTo ? longDate(upTo) : 'Choose a date';
+    dateLabel.textContent = longDate(upTo);
     const error = el('p', { class: 'error', role: 'alert' }, problem);
     const stays = el('p', { class: 'muted small' },
-      'Only expenses are deleted. Categories, items, settings, MSI plans and recurring expenses stay, and running ones carry on with their next expense.');
-    if (!upTo || upTo > localDate()) {
-      body.replaceChildren(upTo ? el('p', { class: 'error' }, 'The date cannot be in the future.') : '', stays);
+      `${kept} Only expenses are deleted. Categories, items, settings, MSI plans and recurring expenses stay, and running ones carry on with their next expense.`);
+    if (upTo > latest) {
+      body.replaceChildren(el('p', { class: 'error', role: 'alert' }, `Choose a date up to ${longDate(latest)}.`), stays);
       return;
     }
     const { expenses, total, remaining } = purgePreview(query, upTo);

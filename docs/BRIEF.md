@@ -49,7 +49,7 @@ Four tabs: Capture, Summary, Setup, Backup. Looks and layout are in `UI-SPEC.md`
 
 - Back up to a file, and restore from one. Restore replaces everything, so it asks for confirmation first.
 - Date of the last backup and the number of expenses added since. Show a reminder on Capture after 7 days if there are new expenses.
-- Purge (requested by the owner on 31 December 2026): deletes the expenses up to and including a chosen date, and nothing else. It shows the count and total first, offers a backup, and asks for confirmation. MSI plans and recurring expenses keep their counters, so nothing purged is posted again.
+- Purge (requested by the owner on 31 December 2026): deletes the expenses up to and including a chosen date, and nothing else. The 12 months in the Summary chart, the current one included, can never be purged. It shows the count and total first, offers a backup, and asks for confirmation. MSI plans and recurring expenses keep their counters, so nothing purged is posted again.
 - CSV export for Excel.
 - Appearance: Light or Dark.
 - App version, number of expenses, date of the first expense.
