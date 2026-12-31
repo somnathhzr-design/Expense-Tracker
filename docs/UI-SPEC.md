@@ -80,9 +80,9 @@ Top to bottom:
 4. If "Other…" is chosen: text field and "Save to my list" checkbox.
 5. Cash and card icons, MSI (card only), Recurring.
 6. If MSI is on: six month buttons, and a preview such as "12 × $1,000.00 · first today, then on the 1st". If the last installment differs, show it too.
-7. If Recurring is on: "Every month" with minus and plus, and an end date.
+7. If Recurring is on: a Monthly and Weekly switch, "Every month" with minus and plus, and an end date.
 8. "Save expense".
-9. Month total to date and the last 8 expenses, on a `surface` panel that scrolls by itself.
+9. Month total to date and the month's expenses, on a `surface` panel that scrolls by itself.
 
 After saving: clear the amount, turn MSI and Recurring off, set the date back to today, update the list and total, and confirm with a short message. If the amount or the free-text name is missing, say so next to the field.
 

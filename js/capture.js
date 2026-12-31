@@ -1,4 +1,4 @@
-// The Capture tab: the expense form, the month so far and the last expenses.
+// The Capture tab: the expense form, the month so far and this month's expenses.
 import { icon } from './icons.js';
 import { query, transaction } from './db.js';
 import { el, openDialog, toast } from './ui.js';
@@ -35,21 +35,22 @@ export function drawCapture(redraw, openBackup) {
       el('div', { class: 'bar total' },
         el('span', { class: 'muted' }, `${monthTitle(today).split(' ')[0]} so far`),
         el('strong', {}, `$${formatAmount(monthToDate(query, today))}`)),
-      el('div', { class: 'latest' }, ...latestRows(redraw))),
+      el('div', { class: 'latest' }, ...latestRows(today, redraw))),
   ];
 }
 
-function latestRows(redraw) {
-  const rows = recentExpenses(query);
+function latestRows(today, redraw) {
+  const rows = recentExpenses(query, today);
+  const firstOlder = rows.find((e) => e.expense_date.slice(0, 7) < today.slice(0, 7));
   if (!rows.length) return [el('p', { class: 'muted' }, 'No expenses yet.')];
-  return rows.map((e) => el('button', { type: 'button', class: 'expense', onclick: () => openMenu(e, redraw) },
+  return rows.flatMap((e) => [e === firstOlder ? el('p', { class: 'muted small older' }, 'Earlier months') : null, el('button', { type: 'button', class: 'expense', onclick: () => openMenu(e, redraw) },
     el('span', { class: `cat-${e.color}` }, icon(e.icon, 20)),
     el('span', { class: 'sr' }, e.category),
     el('span', { class: 'grow' }, e.name, msiTag(e)),
     el('span', { class: 'muted' }, icon(PAY_ICONS[e.payment_method], 18)),
     el('span', { class: 'sr' }, e.payment_method === 'cash' ? 'Cash' : 'Card'),
     el('span', { class: 'muted small' }, shortDate(e.expense_date)),
-    el('span', { class: 'money' }, formatAmount(e.amount))));
+    el('span', { class: 'money' }, formatAmount(e.amount)))]).filter(Boolean);
 }
 
 const msiTag = (e) => (e.msi_plan_id ? el('span', { class: 'muted small tag' }, ` MSI ${e.installment_no}/${e.msi_months}`) : null);

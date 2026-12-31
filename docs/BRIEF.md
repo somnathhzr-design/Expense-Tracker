@@ -25,7 +25,7 @@ Four tabs: Capture, Summary, Setup, Backup. Looks and layout are in `UI-SPEC.md`
 - Cash or card is a two-icon toggle that remembers the last choice.
 - The MSI toggle appears only when card is selected. Switching to cash turns MSI off.
 - The Recurring toggle is always available. MSI and Recurring cannot both be on.
-- The lower half shows the current month's total to date and the last 8 expenses, newest first. Each shows its payment method with the same cash or card icon as the form.
+- The lower half shows the current month's total to date and every expense of the month, newest first. If there are fewer than 8, older ones follow under "Earlier months". Each shows its payment method with the same cash or card icon as the form.
 - Tapping an expense offers edit, delete and repeat. Repeat fills the form with the same amount, category, item and payment, dated today.
 
 ### 2. Monthly summary
@@ -66,19 +66,21 @@ Four tabs: Capture, Summary, Setup, Backup. Looks and layout are in `UI-SPEC.md`
 
 ### Recurring expenses
 
-- Saving from Capture records the first expense on the chosen date and creates the recurring definition. Later ones are dated the 1st of the month, through monthly posting.
-- Each one repeats every N months, from 1 to 12, counted from the month of the first expense. The default is 1.
+- Saving from Capture records the first expense on the chosen date and creates the recurring definition. Later ones are added through posting.
+- Each one is monthly or weekly. Monthly is the default.
+- Monthly: repeats every N months, from 1 to 12, on the 1st, counted from the month of the first expense.
+- Weekly (requested by the owner on 31 December 2026): repeats every N weeks, from 1 to 5, on the weekday of the first expense.
 - The end date is optional. An expense is posted only if its date is on or before the end date.
 - A paused expense skips the paused months when it resumes. Giving an ended one a later end date also skips the months in between.
 - Deleting a recurring expense keeps the expenses it already recorded, as normal expenses.
 - A new amount applies to future expenses only. To correct one month, edit that month's expense.
 
-### Monthly posting
+### Posting
 
 - Runs when the app opens, when it returns to the foreground, and right after saving an MSI or recurring expense with a past date.
-- Adds every MSI installment and recurring expense that is due, up to and including the 1st of the current month.
-- Each is dated the 1st of its own month, even if the app is opened later. Missed months are all filled in.
-- Running it twice adds nothing the second time. MSI plans count `installments_added`; recurring definitions move `next_month` forward, in the same transaction as the insert.
+- Adds every MSI installment and recurring expense that is due, up to today.
+- Each keeps its scheduled date, the 1st of its month or its weekday, even if the app is opened later. Missed months and weeks are all filled in.
+- Running it twice adds nothing the second time. MSI plans count `installments_added`; recurring definitions move `next_date` forward, in the same transaction as the insert.
 - Deleting a posted expense does not bring it back.
 
 ### Totals, dates and money

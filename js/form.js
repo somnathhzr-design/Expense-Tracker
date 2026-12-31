@@ -5,18 +5,19 @@ import { el } from './ui.js';
 import { RuleError, listCatalog } from './catalog.js';
 import { lastItem, saveExpense } from './expenses.js';
 import { MSI_MONTHS, installmentAmount, installmentsDue, saveMsi } from './plans.js';
-import { everyText, recurringDue, saveRecurring, scheduledFrom, updateRecurring } from './recurring.js';
-import { addMonths, dayTitle, formatAmount, localDate, localDateTime, longDate, parseAmount, shortDate } from './rules.js';
+import { MAX_EVERY, everyText, nextScheduled, recurringDue, saveRecurring, updateRecurring } from './recurring.js';
+import { dayTitle, formatAmount, localDate, localDateTime, longDate, parseAmount, shortDate } from './rules.js';
 
 const OTHER = 'other';
 export const PAY_ICONS = { cash: 'banknote', card: 'credit-card' };
 
 // date null means today, so a form left open past midnight moves to the new day.
-// msi: interest-free monthly installments, over `months`. recurring: `every` N months until `endDate`.
+// msi: interest-free monthly installments, over `months`.
+// recurring: every `every` units ('month' or 'week') until `endDate`.
 export const emptyDraft = () => ({
   id: null, date: null, amount: '', categoryId: null, itemId: null,
   text: null, saveToList: false, payment: getSetting('last_payment_method') ?? 'card',
-  msi: false, months: null, recurring: false, every: 1, endDate: null,
+  msi: false, months: null, recurring: false, unit: 'month', every: 1, endDate: null,
 });
 
 // One form for every way of entering an expense. It changes `state` as the user types.
@@ -170,18 +171,21 @@ export function expenseForm(state, mode, onSaved) {
     ];
   }
 
-  // Recurring: every N months, with an optional end date.
+  // Recurring: every N months or weeks, with an optional end date.
   const recurringButton = el('button', {
     type: 'button', class: 'plain toggle wide', hidden: mode !== 'new',
     onclick: () => { state.recurring = !state.recurring; state.msi = false; drawOptions(); },
   }, 'Recurring');
+  const unitButtons = [['month', 'Monthly'], ['week', 'Weekly']].map(([unit, label]) => el('button', {
+    type: 'button', onclick: () => { state.unit = unit; state.every = Math.min(state.every, MAX_EVERY[unit]); drawOptions(); },
+  }, label));
   const everyLabel = el('span', { class: 'grow', 'aria-live': 'polite' });
   const step = (by, label, shape) => el('button', {
     type: 'button', class: 'small-step', 'aria-label': label,
     onclick: () => { state.every += by; drawOptions(); },
   }, icon(shape, 20));
-  const fewer = step(-1, 'Fewer months', 'minus');
-  const more = step(1, 'More months', 'plus');
+  const fewer = step(-1, 'Shorter interval', 'minus');
+  const more = step(1, 'Longer interval', 'plus');
   const endLabel = el('span', {});
   const endInput = el('input', {
     type: 'date', 'aria-label': 'End date',
@@ -191,6 +195,7 @@ export function expenseForm(state, mode, onSaved) {
   const noEnd = el('button', { type: 'button', class: 'link', onclick: () => { state.endDate = null; drawOptions(); } }, 'Remove');
   const nextLabel = el('p', { class: 'muted small', 'aria-live': 'polite' });
   const recurringBox = el('div', { class: 'card repeat' },
+    el('div', { class: 'switch', role: 'group', 'aria-label': 'Repeat' }, ...unitButtons),
     el('div', { class: 'bar' }, everyLabel, fewer, more),
     el('div', { class: 'bar' }, el('span', { class: 'grow' }, 'End date'), noEnd, el('span', { class: 'link date' }, endLabel, endInput)),
     nextLabel);
@@ -198,27 +203,29 @@ export function expenseForm(state, mode, onSaved) {
     errors.recurring.textContent = '';
     recurringButton.setAttribute('aria-pressed', String(state.recurring));
     recurringBox.hidden = !state.recurring;
-    everyLabel.textContent = everyText(state.every);
+    unitButtons.forEach((b, i) => b.setAttribute('aria-pressed', String((i ? 'week' : 'month') === state.unit)));
+    everyLabel.textContent = everyText(state.unit, state.every, state.date ?? localDate());
     fewer.disabled = state.every === 1;
-    more.disabled = state.every === 12;
+    more.disabled = state.every === MAX_EVERY[state.unit];
     endLabel.textContent = state.endDate ? longDate(state.endDate) : 'None';
     endInput.value = state.endDate ?? '';
     noEnd.hidden = !state.endDate;
     nextLabel.textContent = nextText();
   }
+  const nextDate = (date) => (state.unit === 'week' ? `${dayTitle(date)} ${date.slice(0, 4)}` : longDate(date));
   function nextText() {
     const today = localDate();
     const ended = 'No more expenses will be added.';
     if (mode === 'recurring') {
-      if (state.every !== original.every || state.endDate !== original.endDate) return 'Changes apply to future expenses only.';
+      if (state.unit !== original.unit || state.every !== original.every || state.endDate !== original.endDate) return 'Changes apply to future expenses only.';
       if (state.status === 'paused') return 'Paused. Nothing is added until you resume it.';
-      return state.status === 'ended' ? ended : `Next: ${longDate(state.next)}. Changes apply to future expenses only.`;
+      return state.status === 'ended' ? ended : `Next: ${nextDate(state.next)}. Changes apply to future expenses only.`;
     }
     const date = state.date ?? today;
-    const next = scheduledFrom(date, state.every, addMonths(today, 1));
-    const due = date > today ? 1 : recurringDue(date, state.every, state.endDate, today);
+    const next = nextScheduled(date, state.unit, state.every, today);
+    const due = date > today ? 1 : recurringDue(date, state.unit, state.every, state.endDate, today);
     return [`First ${date === today ? 'today' : shortDate(date)}.`, due > 1 ? `${due} recorded now.` : '',
-      state.endDate && next > state.endDate ? ended : `Next: ${longDate(next)}.`].filter(Boolean).join(' ');
+      state.endDate && next > state.endDate ? ended : `Next: ${nextDate(next)}.`].filter(Boolean).join(' ');
   }
 
   if (mode !== 'recurring') showDate();

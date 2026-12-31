@@ -10,8 +10,12 @@ const SELECT = `
     LEFT JOIN items i ON i.id = e.item_id
     LEFT JOIN msi_plans p ON p.id = e.msi_plan_id`;
 
-export function recentExpenses(query, limit = 8) {
-  return query(`${SELECT} ORDER BY e.expense_date DESC, e.id DESC LIMIT ?`, [limit]);
+// Every expense of the current month. Early in a month, older ones fill the list up to `least`.
+export function recentExpenses(query, today, least = 8) {
+  return query(`${SELECT}
+    WHERE e.expense_date >= ?
+       OR e.id IN (SELECT id FROM expenses ORDER BY expense_date DESC, id DESC LIMIT ?)
+    ORDER BY e.expense_date DESC, e.id DESC`, [`${today.slice(0, 7)}-01`, least]);
 }
 
 // Total of the month that contains `today`, up to that day.

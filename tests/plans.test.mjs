@@ -30,7 +30,7 @@ test('saving records only installment 1', () => {
   const db = open();
   assert.equal(buy(db, '2026-12-26'), 1);
   assert.deepEqual(posted(db), [[1, '2026-12-26', 100000]]);
-  assert.equal(recentExpenses(db.query)[0].msi_months, 12);
+  assert.equal(recentExpenses(db.query, '9999-12-31')[0].msi_months, 12);
 });
 
 test('bought 31 January, opened 1 February: installment 2 is dated 1 February', () => {
@@ -70,7 +70,7 @@ test('a deleted installment does not come back', () => {
   const db = open();
   buy(db, '2026-12-26');
   postDue(db, at('2027-01-01'));
-  deleteExpense(db, recentExpenses(db.query)[0].id);
+  deleteExpense(db, recentExpenses(db.query, '9999-12-31')[0].id);
   assert.equal(postDue(db, at('2027-01-20')), 0);
   assert.equal(posted(db).length, 1);
 });
@@ -78,10 +78,10 @@ test('a deleted installment does not come back', () => {
 test('editing one installment keeps it in the plan', () => {
   const db = open();
   buy(db, '2026-12-26');
-  const [e] = recentExpenses(db.query);
+  const [e] = recentExpenses(db.query, '9999-12-31');
   saveExpense(db, { id: e.id, date: '2026-12-27', amount: 90000, categoryId: 1, itemId: null, text: 'Washer', saveToList: false, payment: 'card' }, at('2026-12-31'));
   assert.deepEqual(posted(db), [[1, '2026-12-27', 90000]]);
-  assert.equal(recentExpenses(db.query)[0].msi_plan_id, e.msi_plan_id);
+  assert.equal(recentExpenses(db.query, '9999-12-31')[0].msi_plan_id, e.msi_plan_id);
 });
 
 test('stopping keeps what is recorded; deleting removes it', () => {

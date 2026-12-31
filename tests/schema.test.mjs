@@ -54,8 +54,8 @@ test('category and item names ignore case', () => {
   assert.throws(() => db.run("INSERT INTO items (category_id, name) VALUES (2, 'BAKERY')"), /UNIQUE/);
 });
 
-test('recurring: open end date is allowed, next_month must be the 1st', () => {
-  const add = (next) => newDb().run(`INSERT INTO recurring (category_id, item_id, amount, payment_method, start_date, next_month)
+test('recurring: open end date is allowed, a monthly next_date must be the 1st', () => {
+  const add = (next) => newDb().run(`INSERT INTO recurring (category_id, item_id, amount, payment_method, start_date, next_date)
     VALUES (1, 5, 59900, 'card', '2026-12-10', ?)`, [next]);
   add('2027-01-01');
   assert.throws(() => add('2027-01-02'), /CHECK/);

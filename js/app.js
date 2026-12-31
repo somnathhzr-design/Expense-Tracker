@@ -8,7 +8,7 @@ import { drawCapture } from './capture.js';
 import { drawSetup } from './setup.js';
 import { localDate, monthTitle } from './rules.js';
 
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 const TABS = [
   { id: 'capture', label: 'Capture', icon: 'circle-plus', draw: () => drawCapture(() => show('capture'), () => show('backup')) },
   { id: 'summary', label: 'Summary', icon: 'chart-pie', draw: drawSummary },
@@ -61,10 +61,10 @@ function drawInstall() {
 async function post() {
   try {
     const added = await runPosting();
-    if (added) toast(added === 1 ? '1 monthly expense added' : `${added} monthly expenses added`);
+    if (added) toast(added === 1 ? '1 scheduled expense added' : `${added} scheduled expenses added`);
   } catch (err) {
     console.error(err);
-    toast(`Monthly expenses were not added. ${err.message}`);
+    toast(`Scheduled expenses were not added. ${err.message}`);
   }
 }
 

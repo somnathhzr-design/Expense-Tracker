@@ -1,4 +1,5 @@
--- Expense Tracker: SQLite schema, version 1
+-- Expense Tracker: SQLite schema, version 2
+-- After a change here, add the upgrade for existing databases to js/migrate.js.
 -- Money is stored as whole centavos. Dates are local 'YYYY-MM-DD' text.
 -- Category and item names ignore upper and lower case (unaccented letters only).
 -- Run on every connection: SQLite leaves foreign keys off by default.
@@ -46,10 +47,11 @@ CREATE TABLE recurring (
   description    TEXT,
   amount         INTEGER NOT NULL CHECK (amount > 0),
   payment_method TEXT    NOT NULL CHECK (payment_method IN ('cash', 'card')),
-  every_n_months INTEGER NOT NULL DEFAULT 1 CHECK (every_n_months BETWEEN 1 AND 12),
+  unit           TEXT    NOT NULL DEFAULT 'month' CHECK (unit IN ('month', 'week')),
+  every_n        INTEGER NOT NULL DEFAULT 1,
   start_date     TEXT    NOT NULL,
   end_date       TEXT,
-  next_month     TEXT    NOT NULL,           -- always the 1st of a month
+  next_date      TEXT    NOT NULL,           -- monthly: always the 1st of a month
   active         INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
   FOREIGN KEY (category_id, item_id) REFERENCES items (category_id, id),
   CHECK (typeof(amount) = 'integer'),
@@ -57,7 +59,9 @@ CREATE TABLE recurring (
   CHECK (end_date IS date(end_date)),
   CHECK ((item_id IS NULL) <> (description IS NULL)),
   CHECK (end_date IS NULL OR end_date >= start_date),
-  CHECK (next_month IS date(next_month) AND next_month LIKE '____-__-01')
+  CHECK (next_date IS date(next_date)),
+  CHECK (every_n BETWEEN 1 AND CASE unit WHEN 'week' THEN 5 ELSE 12 END),
+  CHECK (unit = 'week' OR next_date LIKE '____-__-01')
 );
 
 CREATE TABLE expenses (
@@ -91,7 +95,7 @@ CREATE TABLE settings (
 );
 
 INSERT INTO settings (key, value) VALUES
-  ('schema_version', '1'),
+  ('schema_version', '2'),
   ('theme', 'light'),
   ('last_payment_method', 'card'),
   ('last_backup_at', NULL);

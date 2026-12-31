@@ -4,7 +4,7 @@ A personal expense tracker that is added to the iPhone Home Screen. It runs enti
 
 **App:** https://somnathhzr-design.github.io/Expense-Tracker/ (open it in Safari on an iPhone, then add it to the Home Screen)
 
-Built in steps, see `docs/BRIEF.md`. **Current: step 6**, recurring expenses.
+Built in steps, see `docs/BRIEF.md`. **Current: step 6**, recurring expenses, monthly or weekly.
 
 - Plain HTML, CSS and JavaScript, with SQLite through [sql.js](https://github.com/sql-js/sql.js). No server and no build step.
 - `docs/schema.sql` creates the database.

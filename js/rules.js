@@ -73,6 +73,16 @@ export function daysAgo(days) {
   return days === 1 ? 'yesterday' : `${days} days ago`;
 }
 
+// ('2026-12-31', 7) -> '2027-01-07'. UTC is safe here: it is a plain date.
+export function addDays(iso, days) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d + days));
+  return `${date.getUTCFullYear()}-${two(date.getUTCMonth() + 1)}-${two(date.getUTCDate())}`;
+}
+
+// '2026-12-31' -> 'Thursday'
+export const weekday = (iso) => dayTitle(iso).split(',')[0];
+
 // The 1st of the month that comes `months` after a date: ('2026-01-31', 1) -> '2026-02-01'
 export function addMonths(iso, months) {
   const [y, m] = iso.split('-').map(Number);

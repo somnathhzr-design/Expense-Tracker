@@ -43,7 +43,7 @@ test('refuses a cut-off, altered or newer backup', () => {
   assert.throws(() => readBackup(SQL, change('ALTER TABLE expenses DROP COLUMN created_at')), /not an Expense Tracker/);
   assert.throws(() => readBackup(SQL, change('CREATE TRIGGER t AFTER INSERT ON expenses BEGIN DELETE FROM items; END')), /not an Expense Tracker/);
   assert.throws(() => readBackup(SQL, change('PRAGMA foreign_keys = OFF; UPDATE items SET category_id = 99 WHERE id = 1')), /damaged/);
-  assert.throws(() => readBackup(SQL, change("UPDATE settings SET value = '2' WHERE key = 'schema_version'")), /newer version/);
+  assert.throws(() => readBackup(SQL, change("UPDATE settings SET value = '99' WHERE key = 'schema_version'")), /newer version/);
 });
 
 test('reminds after 7 days, and only with new expenses', () => {

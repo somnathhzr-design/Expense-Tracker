@@ -74,7 +74,8 @@ function drawPlans() {
 function schedule(r) {
   if (r.state === 'paused') return 'Paused';
   if (r.state === 'ended') return `Ended ${monthTitle(r.end_date)}`;
-  return everyText(r.every_n_months) + (r.end_date ? ` until ${monthTitle(r.end_date)}` : ', no end date');
+  const until = r.unit === 'week' ? longDate : monthTitle;
+  return everyText(r.unit, r.every_n, r.start_date) + (r.end_date ? ` until ${until(r.end_date)}` : ', no end date');
 }
 
 function addRecurring() {
@@ -88,9 +89,9 @@ function addRecurring() {
 
 function openRecurring(r) {
   const state = {
-    ...emptyDraft(), id: r.id, amount: formatAmount(r.amount), categoryId: r.category_id, itemId: r.item_id,
-    text: r.description, payment: r.payment_method, recurring: true, every: r.every_n_months, endDate: r.end_date,
-    next: r.next_month, status: r.state,
+    ...emptyDraft(), id: r.id, date: r.start_date, amount: formatAmount(r.amount), categoryId: r.category_id, itemId: r.item_id,
+    text: r.description, payment: r.payment_method, recurring: true, unit: r.unit, every: r.every_n, endDate: r.end_date,
+    next: r.next_date, status: r.state,
   };
   const done = (message) => {
     dialog.close();

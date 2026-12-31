@@ -1,6 +1,8 @@
 // The database layer. sql.js runs SQLite in memory only, so after every commit the
 // whole database is written to IndexedDB, the browser's storage on the phone.
 
+import { migrate, schemaVersion } from './migrate.js';
+
 const IDB_NAME = 'expense-tracker';
 const STORE = 'files';
 const DB_KEY = 'main';
@@ -60,6 +62,7 @@ export async function openDatabase() {
   if (stored) {
     load(stored);
     savedBytes = stored;
+    await upgrade();
     return;
   }
   const res = await fetch('docs/schema.sql');
@@ -67,6 +70,16 @@ export async function openDatabase() {
   const schema = await res.text();
   load();
   db.exec(schema);
+  migrate(db);
+  await save();
+}
+
+// Upgrades the data on the phone after an app update. The old data is kept beside it, and
+// the stored copy is replaced only once the upgrade has worked.
+async function upgrade() {
+  const from = schemaVersion(db);
+  if (!migrate(db)) return;
+  await idbRun('readwrite', (s) => s.put(savedBytes, `before-upgrade-from-${from}`));
   await save();
 }
 
