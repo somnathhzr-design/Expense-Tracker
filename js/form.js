@@ -232,7 +232,7 @@ export function expenseForm(state, mode, onSaved, onClear = null) {
   if (mode !== 'recurring') showDate();
   drawOptions();
 
-  const save = el('button', { type: 'submit', class: 'main' }, editing ? 'Save changes' : 'Save expense');
+  const save = el('button', { type: 'submit', class: 'main with-icon' }, icon('check', 20), editing ? 'Save changes' : 'Save');
 
   async function submit(event) {
     event.preventDefault();
@@ -290,5 +290,5 @@ export function expenseForm(state, mode, onSaved, onClear = null) {
     errors.msi,
     recurringBox,
     errors.recurring,
-    onClear ? el('div', { class: 'pair' }, el('button', { type: 'button', class: 'plain clear', onclick: onClear }, 'Clear'), save) : save);
+    onClear ? el('div', { class: 'pair' }, el('button', { type: 'button', class: 'plain clear with-icon', onclick: onClear }, icon('eraser', 20), 'Clear'), save) : save);
 }

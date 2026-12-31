@@ -45,7 +45,7 @@
   --line: #2c3844;
   --divider: #2c3844;
   --accent: #ffd60a;
-  --main: #cda323;
+  --main: #e0b422;
   --tint: #4a3f00;
   --glow: #ffd60a;
   --glow-width: 3px;
@@ -168,7 +168,10 @@ dialog h2:focus-visible { outline: none; box-shadow: none; } /* the title takes 
 .pair { display: flex; gap: 8px; }
 .danger { color: var(--cat-red); }
 
-.pair .clear { flex: none; width: 104px; height: 50px; }
+.with-icon { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.with-icon svg { flex: none; }
+.pair .clear, .pair .main { flex: 1; width: auto; }
+.pair .clear { height: 50px; font-size: 18px; }
 
 .steps { padding-left: 34px; }
 .steps li + li { margin-top: 10px; }

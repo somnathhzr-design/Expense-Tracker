@@ -18,7 +18,7 @@ Define the colors once as CSS variables, and switch them with an attribute on th
 | `line` | Borders, unfilled MSI segments | `#cfd5db` | `#2c3844` |
 | `divider` | Lines between rows | `#dfe3e7` | `#2c3844` |
 | `accent` | Links, icons, current tab, selected month | `#2b59d6` | `#ffd60a` |
-| `main` | Large filled buttons and the swipe edit icon. Softer in dark mode, at the owner's request | `#2b59d6` | `#cda323` |
+| `main` | Large filled buttons and the swipe edit icon. Softer in dark mode, at the owner's request | `#2b59d6` | `#e0b422` |
 | `on-accent` | Text on the main button | `#ffffff` | `#0b1220` |
 | `tint` | Background of the reminder and update bars | `#dfe7fb` | `#4a3f00` |
 | `glow` | Outline of the field or button in focus | `#2b59d6` | `#ffd60a` |
@@ -30,7 +30,7 @@ Define the colors once as CSS variables, and switch them with an attribute on th
 | `bar` | Past months in the bar chart | `#a9b6c6` | `#4a5a6a` |
 | `disabled` | Unavailable arrows | `#a9b3bc` | `#4f5c68` |
 
-**One accent color, two uses.** Solid `main` is only for the main action on a screen ("Save expense", "Back up now"), and solid `accent` for chart data. Anything selected uses a `pick` background with `pick-ink` text: blue in light mode, yellow in dark mode (the owner's choice of 31 December 2026, like the yellow `accent` in dark mode, so the dark mockups still show both in blue). The card icon and the category colors keep their blue, because it has a meaning there. Do not use black for selected buttons.
+**One accent color, two uses.** Solid `main` is only for the main action on a screen ("Save", "Back up now"), and solid `accent` for chart data. Anything selected uses a `pick` background with `pick-ink` text: blue in light mode, yellow in dark mode (the owner's choice of 31 December 2026, like the yellow `accent` in dark mode, so the dark mockups still show both in blue). The card icon and the category colors keep their blue, because it has a meaning there. Do not use black for selected buttons.
 
 ### Category colors
 
@@ -88,7 +88,7 @@ Top to bottom:
 5. Cash and card icons, MSI (card only), Recurring. Cash is always green (`green`) and card blue (`blue`), here, in lists and in the Summary. The chosen one keeps its color on a `keep` background, and the other is `muted`. It has no outline, so nothing looks active when Capture opens.
 6. If MSI is on: six month buttons, and a preview such as "12 × $1,000.00 · first today, then on the 1st". If the last installment differs, show it too.
 7. If Recurring is on: a Monthly and Weekly switch, "Every month" with minus and plus, and an end date.
-8. "Clear" (plain) and "Save expense" side by side. Clear empties the form and sets the date to today; cash or card stays. Requested by the owner on 31 December 2026.
+8. "Clear" (plain, `eraser` icon) and "Save" (filled, `check` icon) side by side, the same size. Clear empties the form and sets the date to today; cash or card stays. Requested by the owner on 31 December 2026.
 9. Month total to date and the month's expenses, on a `surface` panel that scrolls by itself.
 
 Swiping an expense left uncovers three 56 px icon buttons: edit (`main`), repeat (`gray`) and delete (`red`). One row is open at a time, and touching anything else closes it.
