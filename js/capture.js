@@ -2,6 +2,7 @@
 import { icon } from './icons.js';
 import { query, transaction } from './db.js';
 import { el, openDialog, toast } from './ui.js';
+import { swipeRow } from './swipe.js';
 import { PAY_ICONS, emptyDraft, expenseForm } from './form.js';
 import { listCatalog } from './catalog.js';
 import { backupStatus } from './backup.js';
@@ -45,20 +46,25 @@ function latestRows(today, redraw) {
   if (!rows.length) return [el('p', { class: 'muted' }, 'No expenses yet.')];
   return rows.flatMap((e) => [
     e === firstOlder ? el('p', { class: 'muted small older' }, 'Earlier months') : null,
-    expenseRow(e, () => openMenu(e, redraw, redraw)),
+    expenseRow(e, redraw, redraw),
   ]).filter(Boolean);
 }
 
-// One expense in a list, here and on the Summary tab.
-export function expenseRow(e, onclick) {
-  return el('button', { type: 'button', class: 'expense', onclick },
+// One expense in a list, here and on the Summary tab. Tapping it opens the menu, and swiping
+// it left shows the same choices as icons. `redraw` and `openCapture` are as in openMenu.
+export function expenseRow(e, redraw, openCapture) {
+  return swipeRow(el('button', { type: 'button', class: 'expense', onclick: () => openMenu(e, redraw, openCapture) },
     el('span', { class: `cat-${e.color}` }, icon(e.icon, 20)),
     el('span', { class: 'sr' }, e.category),
     el('span', { class: 'grow' }, e.name, msiTag(e)),
     el('span', { class: `pay-${e.payment_method}` }, icon(PAY_ICONS[e.payment_method], 18)),
     el('span', { class: 'sr' }, e.payment_method === 'cash' ? 'Cash' : 'Card'),
     el('span', { class: 'muted small' }, shortDate(e.expense_date)),
-    el('span', { class: 'money' }, formatAmount(e.amount)));
+    el('span', { class: 'money' }, formatAmount(e.amount))), [
+    ['Edit', 'pencil', () => editExpense(e, redraw)],
+    ['Repeat today', 'repeat', () => repeatExpense(e, openCapture)],
+    ['Delete', 'trash-2', () => openMenu(e, redraw, openCapture, true)],
+  ]);
 }
 
 const msiTag = (e) => (e.msi_plan_id ? el('span', { class: 'muted small tag' }, ` MSI ${e.installment_no}/${e.msi_months}`) : null);
@@ -73,31 +79,41 @@ function dropInactive(state) {
   if (!category?.items.some((i) => i.id === state.itemId && i.active)) state.itemId = null;
 }
 
+const formState = (e) => ({
+  ...emptyDraft(), amount: formatAmount(e.amount), categoryId: e.category_id,
+  itemId: e.item_id, text: e.description, payment: e.payment_method,
+});
+
+function repeatExpense(e, openCapture) {
+  draft = formState(e);
+  openCapture();
+  toast('Form filled. Check it, then save.');
+}
+
+function editExpense(e, redraw) {
+  const form = expenseForm({ ...formState(e), id: e.id, date: e.expense_date, installment: e.installment_no }, 'expense', (message) => {
+    editor.close();
+    redraw();
+    toast(message);
+  });
+  const editor = openDialog(e.msi_plan_id ? `Edit MSI ${e.installment_no}/${e.msi_months}` : 'Edit expense', true, form);
+}
+
 // Tapping an expense in a list. `redraw` runs after a change, `openCapture` after Repeat.
-export function openMenu(e, redraw, openCapture) {
+// With `deleting` it goes straight to the question before a delete.
+function openMenu(e, redraw, openCapture, deleting = false) {
   const error = el('p', { class: 'error', role: 'alert' });
   const actions = el('div', { class: 'stack' });
   const button = (label, onclick, kind = 'plain') => el('button', { type: 'button', class: kind, onclick }, label);
-  const state = () => ({
-    ...emptyDraft(), amount: formatAmount(e.amount), categoryId: e.category_id,
-    itemId: e.item_id, text: e.description, payment: e.payment_method,
-  });
 
   const showActions = () => actions.replaceChildren(
     button('Repeat today', () => {
-      draft = state();
       dialog.close();
-      openCapture();
-      toast('Form filled. Check it, then save.');
+      repeatExpense(e, openCapture);
     }),
     button('Edit', () => {
       dialog.close();
-      const form = expenseForm({ ...state(), id: e.id, date: e.expense_date, installment: e.installment_no }, 'expense', (message) => {
-        editor.close();
-        redraw();
-        toast(message);
-      });
-      const editor = openDialog(e.msi_plan_id ? `Edit MSI ${e.installment_no}/${e.msi_months}` : 'Edit expense', true, form);
+      editExpense(e, redraw);
     }),
     button('Delete', confirmDelete, 'plain danger'));
 
@@ -108,7 +124,7 @@ export function openMenu(e, redraw, openCapture) {
         ? 'Delete only this expense? It does not come back, and the next ones are still added. To pause or change them, use Setup, Recurring and MSI.'
         : 'Delete this expense? This cannot be undone.'),
     el('div', { class: 'pair' },
-      button('Keep it', showActions),
+      button('Keep it', () => (deleting ? dialog.close() : showActions())),
       button('Delete', async (event) => {
         event.currentTarget.disabled = true;
         try {
@@ -119,11 +135,13 @@ export function openMenu(e, redraw, openCapture) {
         } catch (err) {
           console.error(err);
           error.textContent = `Not deleted. ${err.message}`;
-          showActions();
+          if (deleting) confirmDelete();
+          else showActions();
         }
       }, 'plain danger')));
 
-  showActions();
+  if (deleting) confirmDelete();
+  else showActions();
   const dialog = openDialog(`${e.name}, $${formatAmount(e.amount)}`, true,
     el('p', { class: 'muted' }, `${dayTitle(e.expense_date)} · ${e.category} · ${e.payment_method === 'cash' ? 'Cash' : 'Card'}${e.msi_plan_id ? ` · MSI ${e.installment_no}/${e.msi_months}` : e.recurring_id ? ' · Recurring' : ''}`),
     error, actions);

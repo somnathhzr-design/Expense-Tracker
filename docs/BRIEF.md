@@ -26,7 +26,7 @@ Four tabs: Capture, Summary, Setup, Backup. Looks and layout are in `UI-SPEC.md`
 - The MSI toggle appears only when card is selected. Switching to cash turns MSI off.
 - The Recurring toggle is always available. MSI and Recurring cannot both be on.
 - The lower half shows the current month's total to date and every expense of the month, newest first. If there are fewer than 8, older ones follow under "Earlier months". Each shows its payment method with the same cash or card icon as the form.
-- Tapping an expense offers edit, delete and repeat. Repeat fills the form with the same amount, category, item and payment, dated today.
+- Tapping an expense offers edit, delete and repeat. Swiping it left shows the same three as icons, in every list of expenses (requested by the owner on 31 December 2026). Delete always asks first. Repeat fills the form with the same amount, category, item and payment, dated today.
 
 ### 2. Monthly summary
 

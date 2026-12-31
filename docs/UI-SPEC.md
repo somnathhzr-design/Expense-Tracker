@@ -84,6 +84,8 @@ Top to bottom:
 8. "Save expense".
 9. Month total to date and the month's expenses, on a `surface` panel that scrolls by itself.
 
+Swiping an expense left uncovers three 56 px icon buttons: edit (`accent`), repeat (`gray`) and delete (`red`). One row is open at a time, and touching anything else closes it.
+
 After saving: clear the amount, turn MSI and Recurring off, set the date back to today, update the list and total, and confirm with a short message. If the amount or the free-text name is missing, say so next to the field.
 
 ### Monthly summary

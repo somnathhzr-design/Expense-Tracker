@@ -3,7 +3,7 @@ import { icon } from './icons.js';
 import { query } from './db.js';
 import { el, openDialog, twoPartSwitch } from './ui.js';
 import { PAY_ICONS } from './form.js';
-import { expenseRow, openMenu } from './capture.js';
+import { expenseRow } from './capture.js';
 import { monthExpenses } from './expenses.js';
 import { addMonths, formatAmount, localDate, monthTitle } from './rules.js';
 import { firstMonth, monthSummary, percent, thousands, wholePesos, yearTotals } from './summary.js';
@@ -141,6 +141,6 @@ function openExpenses(title, month, filter, redraw, openCapture) {
     el('div', { class: 'bar' },
       el('span', { class: 'muted' }, `${monthTitle(month)} · ${rows.length} ${rows.length === 1 ? 'expense' : 'expenses'}`),
       el('strong', { class: 'figure' }, `$${formatAmount(rows.reduce((n, e) => n + e.amount, 0))}`)),
-    el('div', { class: 'card behind' }, ...rows.map((e) => expenseRow(e, () => openMenu(e, after(redraw), after(openCapture))))));
+    el('div', { class: 'card behind' }, ...rows.map((e) => expenseRow(e, after(redraw), after(openCapture)))));
   dialog.querySelector('.link').textContent = 'Close';
 }

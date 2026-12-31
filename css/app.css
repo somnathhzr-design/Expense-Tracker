@@ -123,7 +123,8 @@ dialog {
   background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
 }
 dialog::backdrop { background: rgb(0 0 0 / .5); }
-dialog h2 { outline: none; overflow-wrap: anywhere; }
+dialog h2 { overflow-wrap: anywhere; }
+dialog h2:focus-visible { outline: none; } /* the title takes the focus only so that the keyboard stays closed */
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .field { display: block; padding: 6px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 .field:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -241,7 +242,7 @@ option { background: var(--surface); color: var(--ink); }
 .latest > p:only-child { padding: 12px 0; border-top: 1px solid var(--divider); }
 .expense {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 4px 0;
-  border: 0; border-top: 1px solid var(--divider); background: none; text-align: left;
+  border: 0; background: none; text-align: left;
 }
 .expense svg { display: block; }
 .expense .grow { overflow-wrap: anywhere; }
@@ -292,7 +293,7 @@ option { background: var(--surface); color: var(--ink); }
 .small-step { display: grid; place-items: center; width: 48px; height: 44px; padding: 0; border: 0; background: none; color: var(--accent); }
 .small-step:disabled { color: var(--disabled); }
 .row.ended .figure { color: var(--muted); }
-.older, .older + .expense { border-top: 0; }
+.older, .older + .swipe { border-top: 0; }
 .older { margin-top: 8px; }
 
 /* Purge */
@@ -334,4 +335,18 @@ option { background: var(--surface); color: var(--ink); }
 .bars .piece + .piece { margin-top: 2px; border-radius: 0; }
 .bars [aria-current] .piece:not(.pay-cash, .pay-card) { background: var(--accent); }
 .behind { padding: 0 12px; }
-.behind .expense:first-child { border-top: 0; }
+.behind .swipe:first-child { border-top: 0; }
+
+/* Swipe left on an expense */
+.swipe {
+  display: flex; border-top: 1px solid var(--divider); overflow: auto hidden;
+  scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.swipe::-webkit-scrollbar { display: none; }
+.swipe > .expense { flex: 0 0 100%; scroll-snap-align: start; }
+.swipe-actions { flex: none; display: flex; margin-left: 10px; scroll-snap-align: end; }
+.swipe-actions button { display: grid; place-items: center; width: 56px; padding: 0; border: 0; color: var(--on-accent); }
+.swipe-actions svg { display: block; }
+.swipe-actions .edit { background: var(--accent); }
+.swipe-actions .repeat-today { background: var(--cat-gray); }
+.swipe-actions .delete { background: var(--cat-red); }
