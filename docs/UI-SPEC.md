@@ -78,7 +78,7 @@ Top to bottom:
 2. Amount field with `$` and `MXN`. It opens the decimal keypad.
 3. Category and Item dropdowns, native `select` elements, with widths in the ratio 1.2 to 1. The category icon shows inside its field.
 4. If "Other…" is chosen: text field and "Save to my list" checkbox.
-5. Cash and card icons, MSI (card only), Recurring.
+5. Cash and card icons, MSI (card only), Recurring. Cash is always green (`green`) and card blue (`blue`), here, in lists and in the Summary. The selected one has a `tint` background and an outline in its own color.
 6. If MSI is on: six month buttons, and a preview such as "12 × $1,000.00 · first today, then on the 1st". If the last installment differs, show it too.
 7. If Recurring is on: a Monthly and Weekly switch, "Every month" with minus and plus, and an end date.
 8. "Save expense".

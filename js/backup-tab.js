@@ -1,12 +1,13 @@
-// The Backup tab: backup, restore, appearance and app info.
+// The Backup tab: backup, restore, purge, appearance and app info.
 import { icon } from './icons.js';
-import { exportBytes, getSetting, query, replaceDatabase, setSettings, sqlLibrary } from './db.js';
+import { exportBytes, getSetting, query, replaceDatabase, setSettings, sqlLibrary, transaction } from './db.js';
 import { el, openDialog, toast, twoPartSwitch } from './ui.js';
 import { RuleError } from './catalog.js';
 import { backupStatus, makeBackup, readBackup } from './backup.js';
+import { purgeExpenses, purgePreview } from './purge.js';
 import { runPosting } from './posting.js';
 import { resetDraft } from './capture.js';
-import { dayTitle, daysAgo, localDate, localDateTime, longDate } from './rules.js';
+import { dayTitle, daysAgo, formatAmount, localDate, localDateTime, longDate } from './rules.js';
 
 const plural = (n) => `${n} ${n === 1 ? 'expense' : 'expenses'}`;
 
@@ -34,7 +35,10 @@ export function drawBackup(version, redraw) {
       el('button', { type: 'button', class: 'row tall', onclick: () => picker.click() },
         el('span', { class: 'accent' }, icon('rotate-ccw', 22)),
         el('span', {}, 'Restore from a backup', el('span', { class: 'sub' }, 'Replaces everything in the app'))),
-      picker),
+      picker,
+      el('button', { type: 'button', class: 'row tall', onclick: () => openPurge(redraw) },
+        el('span', { class: 'danger' }, icon('trash-2', 22)),
+        el('span', {}, 'Purge old expenses', el('span', { class: 'sub' }, 'Deletes expenses up to a date you choose')))),
     el('h2', {}, 'Appearance'),
     twoPartSwitch('Appearance', [['light', 'Light'], ['dark', 'Dark']], getSetting('theme'), async (value) => {
       try {
@@ -55,7 +59,9 @@ export function drawBackup(version, redraw) {
 }
 
 // The iPhone share sheet opens only as a direct result of a tap, so nothing is awaited before it.
+// Returns true once a backup file was made.
 async function backUp(redraw) {
+  let done = false;
   try {
     const now = localDateTime();
     const name = `expense-tracker-${now.replace(' ', '-').replaceAll(':', '')}.sqlite`;
@@ -68,6 +74,7 @@ async function backUp(redraw) {
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
     await setSettings({ last_backup_at: now });
+    done = true;
     toast('Backup file created');
   } catch (err) {
     // Closing the share sheet without saving is not a backup, and not an error.
@@ -77,6 +84,7 @@ async function backUp(redraw) {
     }
   }
   redraw();
+  return done;
 }
 
 async function openRestore(file, currentTotal, redraw) {
@@ -117,4 +125,73 @@ async function openRestore(file, currentTotal, redraw) {
       el('div', {}, el('dt', {}, 'In the app now'), el('dd', {}, plural(currentTotal)))),
     el('p', {}, 'Everything in the app now, including categories and items, is replaced by the backup. This cannot be undone.'),
     error, confirm);
+}
+
+function openPurge(redraw) {
+  let upTo = null;
+  const dateLabel = el('span', {});
+  const dateInput = el('input', {
+    type: 'date', 'aria-label': 'Purge up to', max: localDate(),
+    onchange: () => { upTo = dateInput.value || null; draw(); },
+    onclick: () => { try { dateInput.showPicker(); } catch { /* the phone opens it by itself */ } },
+  });
+  const body = el('div', { class: 'stack' });
+  const button = (label, onclick, kind = 'plain') => el('button', { type: 'button', class: kind, onclick }, label);
+  const fact = (name, value) => el('div', {}, el('dt', {}, name), el('dd', {}, value));
+
+  function draw(confirming = false, problem = '') {
+    dateLabel.textContent = upTo ? longDate(upTo) : 'Choose a date';
+    const error = el('p', { class: 'error', role: 'alert' }, problem);
+    const stays = el('p', { class: 'muted small' },
+      'Only expenses are deleted. Categories, items, settings, MSI plans and recurring expenses stay, and running ones carry on with their next expense.');
+    if (!upTo || upTo > localDate()) {
+      body.replaceChildren(upTo ? el('p', { class: 'error' }, 'The date cannot be in the future.') : '', stays);
+      return;
+    }
+    const { expenses, total, remaining } = purgePreview(query, upTo);
+    if (!expenses) {
+      body.replaceChildren(el('p', {}, 'There are no expenses up to this date.'), stays);
+      return;
+    }
+    const status = backupStatus(query, localDate());
+    const question = `Delete ${plural(expenses)} up to ${longDate(upTo)}? This cannot be undone.`;
+    body.replaceChildren(
+      el('dl', { class: 'card' },
+        fact('To delete', plural(expenses)),
+        fact('Their total', `$${formatAmount(total)}`),
+        fact('Remaining', plural(remaining)),
+        fact('Last backup', status.last ? daysAgo(status.days) : 'None yet')),
+      ...(confirming ? [
+        el('p', {}, question),
+        error,
+        el('div', { class: 'pair' }, button('Keep them', () => draw()), button('Delete', () => purge(expenses), 'plain danger')),
+      ] : [
+        status.added || !status.last
+          ? el('p', { class: 'warn' }, `${plural(status.added)} not in any backup yet.`)
+          : el('p', { class: 'muted small' }, 'A backup is the only way to get purged expenses back.'),
+        error,
+        button('Back up first', async () => { await backUp(redraw); draw(); }, 'main'),
+        button(`Delete ${plural(expenses)}`, () => draw(true), 'plain danger'),
+        stays,
+      ]));
+  }
+
+  async function purge(expected) {
+    body.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    try {
+      await transaction((run) => purgeExpenses({ query, run }, upTo, expected, localDate()));
+      dialog.close();
+      redraw();
+      toast(`${plural(expected)} deleted`);
+    } catch (err) {
+      if (!(err instanceof RuleError)) console.error(err);
+      draw(false, `Nothing was deleted. ${err.message}`);
+    }
+  }
+
+  draw();
+  const dialog = openDialog('Purge old expenses', true,
+    el('div', { class: 'date-row' }, el('span', { class: 'grow' }, 'Up to and including'),
+      el('span', { class: 'link date' }, dateLabel, dateInput)),
+    body);
 }

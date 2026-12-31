@@ -47,7 +47,7 @@ function latestRows(today, redraw) {
     el('span', { class: `cat-${e.color}` }, icon(e.icon, 20)),
     el('span', { class: 'sr' }, e.category),
     el('span', { class: 'grow' }, e.name, msiTag(e)),
-    el('span', { class: 'muted' }, icon(PAY_ICONS[e.payment_method], 18)),
+    el('span', { class: `pay-${e.payment_method}` }, icon(PAY_ICONS[e.payment_method], 18)),
     el('span', { class: 'sr' }, e.payment_method === 'cash' ? 'Cash' : 'Card'),
     el('span', { class: 'muted small' }, shortDate(e.expense_date)),
     el('span', { class: 'money' }, formatAmount(e.amount)))]).filter(Boolean);

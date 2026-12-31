@@ -123,7 +123,7 @@ export function expenseForm(state, mode, onSaved) {
 
   const pay = [['cash', 'Cash'], ['card', 'Card']].map(([value, label]) =>
     el('button', {
-      type: 'button', 'aria-label': label, 'aria-pressed': String(state.payment === value), 'data-value': value,
+      type: 'button', class: `pay-${value}`, 'aria-label': label, 'aria-pressed': String(state.payment === value), 'data-value': value,
       onclick: () => {
         state.payment = value;
         pay.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
