@@ -2,13 +2,13 @@
 // Each file has a fingerprint, and a copy is used only if every file matches, so the app can
 // never run with files from two versions. If one does not match, the old copy stays in use.
 /* files */
-const CACHE = 'expense-tracker-0ec7456ffafe';
+const CACHE = 'expense-tracker-227ac1320652';
 const FILES = {
-  'index.html': 'sha256-NRprwhbbtGok0t0mtdglkkmD3UbSdNG97VK8n6TtjDk=',
-  'manifest.webmanifest': 'sha256-hJpjDXvxRXHZ7c77UkXu9ZxUHdLa9jzcbuUrlPsVFOk=',
+  'index.html': 'sha256-ZWBPDTdn4G7tZqNnbIOwnLUYgb0WoDiS6b2fOugljuI=',
+  'manifest.webmanifest': 'sha256-SQyCmzCIYHvxzfS0R2cU5THIrYz7UZ8SKZMWC71YrdY=',
   'docs/schema.sql': 'sha256-I6lYmRVT8YCoYfiRQzlpAkTY4tEbsIf+PeHMxNydR2w=',
   'css/app.css': 'sha256-PkL9JMG4Z8STVcIdRttyHkpduvvIiOqrMWhHJ127g7s=',
-  'js/app.js': 'sha256-9tJlhDvkiX7CsrQhkY523a9kLD508jdmCVsIbzVuVwE=',
+  'js/app.js': 'sha256-16lIqCH6cXcvgQvYjW6IF4UMBkILQLdHtRyFC9WttOs=',
   'js/backup-tab.js': 'sha256-OiLQFkuXjRuFFsH4IwPQPZ/afafKxuKgFNTYfUDTWgc=',
   'js/backup.js': 'sha256-xiUbPom8008uw0keqgUyaU6LGbwWmAAjkGZCwv3u010=',
   'js/capture.js': 'sha256-WMZ/paJzSoj98jQVnirYbblc9J/lIb3weD48Bd5xHlw=',
@@ -38,9 +38,9 @@ const FILES = {
   'fonts/barlow-600.woff2': 'sha256-h76iPqqutp7SpodzTNtU6N03+avQKxlQHXRKIOFU53o=',
   'fonts/barlow-semi-condensed-600.woff2': 'sha256-ReQj1sVqUIxQQrO1yRn1tIrrcAq90h4YeHXQr+sW1kI=',
   'fonts/barlow-semi-condensed-700.woff2': 'sha256-huA1sAeE9Tt4v2yqJL+LSV267p4eMMqT7OZ1RClrKX8=',
-  'icons/app-180.png': 'sha256-ldec3TIZjrn2NGsvVfLey5k7hE1PHE+ZEr1PcoiJREc=',
-  'icons/app-192.png': 'sha256-KAkT/pMgTV0Qfpt/EOHgQpByE6pLvJrkYZ/v03lQOiM=',
-  'icons/app-512.png': 'sha256-NaUjrBfyRnUUSeKMBKl9xJ6ML2orHyi5XVWz0z2WbDk=',
+  'icons/logo-180.png': 'sha256-KH1L1PpBMkXM8pwGJV3uPymC6KuO4sLHGmkB93rYwhw=',
+  'icons/logo-192.png': 'sha256-l6OR9nXD91fOI/gTGezGCEKcS7xUAKQUGgj/KSW8gi0=',
+  'icons/logo-512.png': 'sha256-yfwkpH8qzTepV92HRuob/YDNMx0vBEJV9fGcZvvgrvw=',
 };
 const PREFIX = 'expense-tracker-';
 
