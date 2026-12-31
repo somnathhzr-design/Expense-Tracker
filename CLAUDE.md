@@ -32,4 +32,5 @@ If two files disagree, `BRIEF.md` wins on behavior and the mockup images win on 
 - Money is a whole number of centavos. Never store or add pesos as decimals.
 - Dates are local `YYYY-MM-DD` text. Never build them with `toISOString()`: it uses UTC, which moves evening expenses to the next day.
 - Keep the date and money rules in functions separate from the screens, with automated tests. `BRIEF.md` lists the cases to test.
+- After any change to the app's files, raise the version in `js/app.js` and `package.json`, then run `npm run stamp`. It writes the file list in `sw.js`; without it, phones keep the old version. A test checks this.
 - Never commit backup files or real expense data to Git.

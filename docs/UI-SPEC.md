@@ -113,9 +113,9 @@ Images: `3-setup-categories`, `3b-setup-recurring-msi`
 Image: `4-backup-and-app-info`
 
 - Backup card with the time since the last backup, the date, the expenses added since, and "Back up now". Before the first backup it says "No backup yet".
-- Rows for "Restore from a backup" and "Export to CSV".
+- Rows for "Restore from a backup", "Export to CSV" and "Purge old expenses".
 - Appearance: Light or Dark. The change applies immediately.
-- App info: version, expenses recorded, first expense.
+- App info: version, whether the app works offline, expenses recorded, first expense.
 
 ## Not drawn yet
 

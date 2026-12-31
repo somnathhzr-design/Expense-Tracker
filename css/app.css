@@ -350,3 +350,6 @@ option { background: var(--surface); color: var(--ink); }
 .swipe-actions .edit { background: var(--accent); }
 .swipe-actions .repeat-today { background: var(--cat-gray); }
 .swipe-actions .delete { background: var(--cat-red); }
+
+/* Offline: the update bar outside Capture, where the screen already has side space */
+#screen:not(.capture) > .remind { margin: 0; }

@@ -3,12 +3,13 @@ import { openDatabase, query, transaction, getSetting } from './db.js';
 import { el, toast } from './ui.js';
 import { runPosting } from './posting.js';
 import { removeTestSettings } from './backup.js';
+import { checkForUpdate, startOffline, updateBar } from './offline.js';
 import { drawBackup } from './backup-tab.js';
 import { drawCapture } from './capture.js';
 import { drawSetup } from './setup.js';
 import { drawSummary, showCurrentMonth } from './summary-tab.js';
 
-const VERSION = '0.9.1';
+const VERSION = '1.0.0';
 const TABS = [
   { id: 'capture', label: 'Capture', icon: 'circle-plus', draw: () => drawCapture(() => show('capture'), () => show('backup')) },
   { id: 'summary', label: 'Summary', icon: 'chart-pie', draw: () => drawSummary(() => show('summary'), () => show('capture')) },
@@ -28,7 +29,7 @@ function show(id) {
   }, icon(t.icon, 24), t.label)));
   const scroll = screen.scrollTop;
   screen.className = id;
-  screen.replaceChildren(...TABS.find((t) => t.id === id).draw());
+  screen.replaceChildren(...[updateBar(), ...TABS.find((t) => t.id === id).draw()].filter(Boolean));
   screen.scrollTop = scroll;
 }
 
@@ -84,11 +85,14 @@ async function start() {
   await post();
   tabBar.hidden = false;
   show(current);
+  // The Backup tab shows the offline state. Other tabs show the update bar when next drawn.
+  startOffline(() => { if (current === 'backup') show(current); });
 }
 
 // On return to the app: add what is due, and redraw so the date is right after midnight.
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden || tabBar.hidden) return;
+  checkForUpdate();
   await post();
   show(current);
 });

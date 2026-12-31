@@ -5,6 +5,8 @@ import { el, openDialog, toast, twoPartSwitch } from './ui.js';
 import { RuleError } from './catalog.js';
 import { backupStatus, makeBackup, readBackup } from './backup.js';
 import { latestPurgeDate, purgeExpenses, purgePreview } from './purge.js';
+import { makeCsv } from './csv.js';
+import { offlineReady } from './offline.js';
 import { runPosting } from './posting.js';
 import { resetDraft } from './capture.js';
 import { dayTitle, daysAgo, formatAmount, localDate, localDateTime, longDate } from './rules.js';
@@ -36,6 +38,9 @@ export function drawBackup(version, redraw) {
         el('span', { class: 'accent' }, icon('rotate-ccw', 22)),
         el('span', {}, 'Restore from a backup', el('span', { class: 'sub' }, 'Replaces everything in the app'))),
       picker,
+      el('button', { type: 'button', class: 'row tall', onclick: () => exportCsv(total) },
+        el('span', { class: 'accent' }, icon('file-spreadsheet', 22)),
+        el('span', {}, 'Export to CSV', el('span', { class: 'sub' }, 'A list of all expenses for Excel'))),
       el('button', { type: 'button', class: 'row tall', onclick: () => openPurge(redraw) },
         el('span', { class: 'danger' }, icon('trash-2', 22)),
         el('span', {}, 'Purge old expenses', el('span', { class: 'sub' }, 'Deletes expenses older than 12 months')))),
@@ -53,26 +58,48 @@ export function drawBackup(version, redraw) {
     el('h2', {}, 'App info'),
     el('dl', { class: 'card' },
       fact('Version', version),
+      fact('Works offline', offlineReady() ? 'Yes' : 'Not yet'),
       fact('Expenses recorded', String(total)),
       fact('First expense', first ? longDate(first) : 'None yet')),
   ];
 }
 
-// The iPhone share sheet opens only as a direct result of a tap, so nothing is awaited before it.
+// Offers a file through the iPhone share sheet, or as a download on a computer. The share
+// sheet opens only as a direct result of a tap, so nothing may be awaited before this.
+async function shareFile(content, name, type) {
+  const file = new File([content], name, { type });
+  if (navigator.canShare?.({ files: [file] })) {
+    await navigator.share({ files: [file] });
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  el('a', { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+const fileTime = (now) => now.replace(' ', '-').replaceAll(':', '');
+
+async function exportCsv(total) {
+  if (!total) {
+    toast('There are no expenses to export yet');
+    return;
+  }
+  try {
+    await shareFile(makeCsv(query), `expenses-${fileTime(localDateTime())}.csv`, 'text/csv');
+    toast(`Exported ${plural(total)}`);
+  } catch (err) {
+    if (err.name === 'AbortError') return; // the share sheet was closed
+    console.error(err);
+    toast(`The export was not completed. ${err.message}`);
+  }
+}
+
 // Returns true once a backup file was made.
 async function backUp(redraw) {
   let done = false;
   try {
     const now = localDateTime();
-    const name = `expense-tracker-${now.replace(' ', '-').replaceAll(':', '')}.sqlite`;
-    const file = new File([makeBackup(sqlLibrary(), exportBytes(), now)], name, { type: 'application/octet-stream' });
-    if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file] });
-    } else {
-      const url = URL.createObjectURL(file);
-      el('a', { href: url, download: name }).click();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    }
+    await shareFile(makeBackup(sqlLibrary(), exportBytes(), now), `expense-tracker-${fileTime(now)}.sqlite`, 'application/octet-stream');
     await setSettings({ last_backup_at: now });
     done = true;
     toast('Backup file created');

@@ -51,6 +51,7 @@ Four tabs: Capture, Summary, Setup, Backup. Looks and layout are in `UI-SPEC.md`
 - Date of the last backup and the number of expenses added since. Show a reminder on Capture after 7 days if there are new expenses.
 - Purge (requested by the owner on 31 December 2026): deletes the expenses up to and including a chosen date, and nothing else. The 12 months in the Summary chart, the current one included, can never be purged. It shows the count and total first, offers a backup, and asks for confirmation. MSI plans and recurring expenses keep their counters, so nothing purged is posted again.
 - CSV export for Excel.
+- The app opens and works without internet. When a new version has been downloaded, a bar offers "Update"; nothing changes until it is tapped or the app is fully closed.
 - Appearance: Light or Dark.
 - App version, number of expenses, date of the first expense.
 
@@ -98,7 +99,7 @@ Four tabs: Capture, Summary, Setup, Backup. Looks and layout are in `UI-SPEC.md`
 - `msi_plan_id` and `installment_no` are filled only for MSI. `recurring_id` is filled only for recurring.
 - `settings` holds the theme, last payment method, last backup date and schema version.
 
-CSV columns: date, category, item, amount, payment method, type (normal, MSI, recurring), installment. Save as UTF-8 with a byte order mark, so Excel shows accents correctly.
+CSV columns: date, category, item, amount, payment method, type (normal, MSI, recurring), installment ("2 of 6", because Excel reads "2/6" as a date). Save as UTF-8 with a byte order mark, so Excel shows accents correctly.
 
 ## Build steps
 
