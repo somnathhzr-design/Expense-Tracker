@@ -17,7 +17,8 @@ Define the colors once as CSS variables, and switch them with an attribute on th
 | `muted` | Secondary text | `#5d6b78` | `#9aa7b3` |
 | `line` | Borders, unfilled MSI segments | `#cfd5db` | `#2c3844` |
 | `divider` | Lines between rows | `#dfe3e7` | `#2c3844` |
-| `accent` | Main button, links, current tab | `#2b59d6` | `#ffd60a` |
+| `accent` | Links, icons, current tab, selected month | `#2b59d6` | `#ffd60a` |
+| `main` | Large filled buttons and the swipe edit icon. Softer in dark mode, at the owner's request | `#2b59d6` | `#cda323` |
 | `on-accent` | Text on the main button | `#ffffff` | `#0b1220` |
 | `tint` | Background of the reminder and update bars | `#dfe7fb` | `#4a3f00` |
 | `glow` | Outline of the field or button in focus | `#2b59d6` | `#ffd60a` |
@@ -29,7 +30,7 @@ Define the colors once as CSS variables, and switch them with an attribute on th
 | `bar` | Past months in the bar chart | `#a9b6c6` | `#4a5a6a` |
 | `disabled` | Unavailable arrows | `#a9b3bc` | `#4f5c68` |
 
-**One accent color, two uses.** Solid `accent` is only for the main action on a screen ("Save expense", "Back up now") and for chart data. Anything selected uses a `pick` background with `pick-ink` text: blue in light mode, yellow in dark mode (the owner's choice of 31 December 2026, like the yellow `accent` in dark mode, so the dark mockups still show both in blue). The card icon and the category colors keep their blue, because it has a meaning there. Do not use black for selected buttons.
+**One accent color, two uses.** Solid `main` is only for the main action on a screen ("Save expense", "Back up now"), and solid `accent` for chart data. Anything selected uses a `pick` background with `pick-ink` text: blue in light mode, yellow in dark mode (the owner's choice of 31 December 2026, like the yellow `accent` in dark mode, so the dark mockups still show both in blue). The card icon and the category colors keep their blue, because it has a meaning there. Do not use black for selected buttons.
 
 ### Category colors
 
@@ -90,7 +91,7 @@ Top to bottom:
 8. "Clear" (plain) and "Save expense" side by side. Clear empties the form and sets the date to today; cash or card stays. Requested by the owner on 31 December 2026.
 9. Month total to date and the month's expenses, on a `surface` panel that scrolls by itself.
 
-Swiping an expense left uncovers three 56 px icon buttons: edit (`accent`), repeat (`gray`) and delete (`red`). One row is open at a time, and touching anything else closes it.
+Swiping an expense left uncovers three 56 px icon buttons: edit (`main`), repeat (`gray`) and delete (`red`). One row is open at a time, and touching anything else closes it.
 
 After saving: clear the amount, turn MSI and Recurring off, set the date back to today, update the list and total, and confirm with a short message. If the amount or the free-text name is missing, say so next to the field.
 
