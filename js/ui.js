@@ -30,3 +30,17 @@ export function twoPartSwitch(label, options, selected, onpick) {
       onclick: () => onpick(value),
     }, text)));
 }
+
+// A form or menu over the screen. It sits at the top, clear of the iPhone keyboard.
+export function openDialog(title, focusTitle, ...content) {
+  const dialog = el('dialog', { 'aria-labelledby': 'dialog-title' });
+  dialog.append(el('div', { class: 'stack' },
+    el('div', { class: 'bar' },
+      el('h2', { id: 'dialog-title', tabindex: '-1', autofocus: focusTitle }, title),
+      el('button', { type: 'button', class: 'link', onclick: () => dialog.close() }, 'Cancel')),
+    ...content));
+  dialog.addEventListener('close', () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
+  return dialog;
+}

@@ -1,12 +1,13 @@
 import { icon } from './icons.js';
 import { openDatabase, query, getSetting, setSettings, exportBytes } from './db.js';
 import { el, toast, twoPartSwitch } from './ui.js';
+import { drawCapture } from './capture.js';
 import { drawSetup } from './setup.js';
-import { localDate, localDateTime, dayTitle, monthTitle } from './rules.js';
+import { localDate, localDateTime, monthTitle } from './rules.js';
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const TABS = [
-  { id: 'capture', label: 'Capture', icon: 'circle-plus', draw: drawCapture },
+  { id: 'capture', label: 'Capture', icon: 'circle-plus', draw: () => drawCapture(() => show('capture')) },
   { id: 'summary', label: 'Summary', icon: 'chart-pie', draw: drawSummary },
   { id: 'setup', label: 'Setup', icon: 'sliders-horizontal', draw: () => drawSetup(() => show('setup')) },
   { id: 'backup', label: 'Backup', icon: 'archive', draw: drawBackup },
@@ -24,18 +25,12 @@ function show(id) {
     onclick: () => { show(t.id); screen.scrollTop = 0; },
   }, icon(t.icon, 24), t.label)));
   const scroll = screen.scrollTop;
+  screen.className = id;
   screen.replaceChildren(...TABS.find((t) => t.id === id).draw());
   screen.scrollTop = scroll;
 }
 
 const note = (text) => el('p', { class: 'card muted' }, text);
-
-function drawCapture() {
-  return [
-    el('h1', {}, dayTitle(localDate())),
-    note('Expense entry arrives in step 3.'),
-  ];
-}
 
 function drawSummary() {
   return [

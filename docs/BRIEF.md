@@ -133,4 +133,4 @@ These details were not discussed with the owner. They are sensible defaults, not
 ## Open points
 
 - [x] **Hosting:** GitHub Pages, from the `main` branch of this public repository. Decided 30 December 2026.
-- [ ] **Preselected item:** should choosing a category preselect the item used last in it? Suggested, not yet confirmed. Decide in step 3.
+- [x] **Preselected item:** choosing a category preselects the item used last in it, if that item is still on. Built this way in step 3 as the suggested default; the owner can still change it.

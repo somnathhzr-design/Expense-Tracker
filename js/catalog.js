@@ -5,7 +5,13 @@
 export const MAX_NAME = 40;
 
 // A mistake the user can correct. Its message is shown next to the field.
-export class RuleError extends Error {}
+// `field` says which one, on forms with several.
+export class RuleError extends Error {
+  constructor(message, field) {
+    super(message);
+    this.field = field;
+  }
+}
 
 const USED = (column, id) => `(
   EXISTS (SELECT 1 FROM expenses  WHERE ${column} = ${id}) OR
@@ -22,13 +28,18 @@ export function listCatalog(query) {
 }
 
 // SQLite ignores case only for unaccented letters, so the comparison is done here.
-const same = (a, b) => a.normalize('NFC').toLowerCase() === b.normalize('NFC').toLowerCase();
+export const sameName = (a, b) => a.normalize('NFC').toLowerCase() === b.normalize('NFC').toLowerCase();
+
+export function cleanText(raw, field) {
+  const name = raw.normalize('NFC').replace(/\s+/g, ' ').trim();
+  if (!name) throw new RuleError('Enter a name.', field);
+  if ([...name].length > MAX_NAME) throw new RuleError(`Use at most ${MAX_NAME} characters.`, field);
+  return name;
+}
 
 function cleanName(raw, others, what) {
-  const name = raw.normalize('NFC').replace(/\s+/g, ' ').trim();
-  if (!name) throw new RuleError('Enter a name.');
-  if ([...name].length > MAX_NAME) throw new RuleError(`Use at most ${MAX_NAME} characters.`);
-  const twin = others.find((o) => same(o.name, name));
+  const name = cleanText(raw);
+  const twin = others.find((o) => sameName(o.name, name));
   if (twin) {
     throw new RuleError(twin.active
       ? `${what} “${twin.name}” already exists.`
@@ -69,8 +80,12 @@ export function saveCategory({ query, run }, { id = null, name, icon, color, pos
 export function saveItem({ query, run }, { id = null, categoryId, name }) {
   const others = query('SELECT name, active FROM items WHERE category_id = ? AND id IS NOT ?', [categoryId, id]);
   const clean = cleanName(name, others, 'An item called');
-  if (id === null) run('INSERT INTO items (category_id, name) VALUES (?, ?)', [categoryId, clean]);
-  else run('UPDATE items SET name = ? WHERE id = ?', [clean, id]);
+  if (id === null) {
+    run('INSERT INTO items (category_id, name) VALUES (?, ?)', [categoryId, clean]);
+    return query('SELECT last_insert_rowid() AS id')[0].id;
+  }
+  run('UPDATE items SET name = ? WHERE id = ?', [clean, id]);
+  return id;
 }
 
 function keepOneCategory(query, id) {

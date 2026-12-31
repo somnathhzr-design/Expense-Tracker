@@ -1,7 +1,7 @@
 // The Setup tab: categories and items.
 import { icon } from './icons.js';
 import { query, transaction } from './db.js';
-import { el, toast, twoPartSwitch } from './ui.js';
+import { el, openDialog, toast, twoPartSwitch } from './ui.js';
 import * as catalog from './catalog.js';
 
 const COLORS = ['blue', 'green', 'amber', 'red', 'purple', 'teal', 'gray'];
@@ -74,7 +74,6 @@ function openForm({ title, record, fields = [], save, setActive, remove }) {
     enterkeyhint: 'done', 'aria-describedby': 'form-error', autofocus: !record,
   });
   const actions = el('div', { class: 'actions' });
-  const dialog = el('dialog', { 'aria-labelledby': 'form-title' });
 
   // Saves in one transaction, then closes. If it fails, the form stays open with the reason.
   async function commit(work, message) {
@@ -113,21 +112,15 @@ function openForm({ title, record, fields = [], save, setActive, remove }) {
   }
 
   drawActions();
-  dialog.append(el('form', {
+  const dialog = openDialog(title, !!record, el('form', {
     class: 'stack',
     onsubmit: (event) => { event.preventDefault(); commit((db) => save(db, name.value), 'Saved'); },
   },
-  el('div', { class: 'bar' },
-    el('h2', { id: 'form-title', tabindex: '-1', autofocus: !!record }, title),
-    el('button', { type: 'button', class: 'link', onclick: () => dialog.close() }, 'Cancel')),
   el('label', { class: 'field', for: 'form-name' }, el('span', {}, 'Name'), name),
   error,
   ...fields,
   el('button', { type: 'submit', class: 'main' }, 'Save'),
   actions));
-  dialog.addEventListener('close', () => dialog.remove());
-  document.body.append(dialog);
-  dialog.showModal();
 }
 
 // A grid where one choice is selected.

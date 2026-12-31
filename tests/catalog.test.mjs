@@ -1,25 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { open } from './helper.mjs';
 import * as catalog from '../js/catalog.js';
 
-const SQL = await createRequire(import.meta.url)('../vendor/sql-wasm.js')();
-const schema = readFileSync(new URL('../docs/schema.sql', import.meta.url), 'utf8');
-
-function open() {
-  const sql = new SQL.Database();
-  sql.exec(schema);
-  const run = (text, params = []) => sql.run(text, params);
-  const query = (text, params = []) => {
-    const st = sql.prepare(text, params);
-    const rows = [];
-    while (st.step()) rows.push(st.getAsObject());
-    st.free();
-    return rows;
-  };
-  return { run, query };
-}
 const names = (db) => catalog.listCatalog(db.query).filter((c) => c.active).map((c) => c.name);
 const find = (db, id) => catalog.listCatalog(db.query).find((c) => c.id === id);
 const spend = (db) => db.run(`INSERT INTO expenses (expense_date, amount, category_id, item_id, payment_method, created_at)

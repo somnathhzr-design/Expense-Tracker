@@ -37,6 +37,7 @@ const SHAPES = {
   'chevron-up': [["path", {"d": "m18 15-6-6-6 6"}]],
   'chevron-down': [["path", {"d": "m6 9 6 6 6-6"}]],
   'chevron-right': [["path", {"d": "m9 18 6-6-6-6"}]],
+  'credit-card': [["rect", {"width": "20", "height": "14", "x": "2", "y": "5", "rx": "2"}], ["line", {"x1": "2", "x2": "22", "y1": "10", "y2": "10"}], ["path", {"d": "M6 14h2"}]],
 };
 
 const NS = 'http://www.w3.org/2000/svg';
