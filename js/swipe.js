@@ -4,16 +4,24 @@
 import { icon } from './icons.js';
 import { el } from './ui.js';
 
-let openRow = null;
 let justClosed = false;
 
 const isOpen = (row) => row.scrollLeft > 8;
-const slideBack = (row) => row.scrollTo({ left: 0, behavior: 'smooth' });
 
-// Touching anything else closes the open row. That touch does nothing more to another row.
+// The row is closed at once and only its picture slides. A sliding scroll position would
+// still count as open, and would get in the way of the next swipe.
+function close(row) {
+  const from = `translateX(${-row.scrollLeft}px)`;
+  row.scrollLeft = 0;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const part of row.children) part.animate([{ transform: from }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+}
+
+// Touching anything else closes an open row. A tap that does so does nothing more to another row.
 document.addEventListener('pointerdown', (event) => {
-  justClosed = Boolean(openRow?.isConnected && isOpen(openRow) && !openRow.contains(event.target));
-  if (justClosed) slideBack(openRow);
+  const others = [...document.querySelectorAll('.swipe')].filter((row) => isOpen(row) && !row.contains(event.target));
+  others.forEach(close);
+  justClosed = others.length > 0;
 }, true);
 
 // main: the button that fills the row. actions: [[label, icon name, function], ...]
@@ -28,12 +36,7 @@ export function swipeRow(main, actions) {
     if (!isOpen(row) && !justClosed) return;
     event.stopImmediatePropagation();
     justClosed = false;
-    slideBack(row);
+    if (isOpen(row)) close(row);
   }, true);
-  row.addEventListener('scroll', () => {
-    if (!isOpen(row) || openRow === row) return;
-    if (openRow?.isConnected) slideBack(openRow);
-    openRow = row;
-  });
   return row;
 }

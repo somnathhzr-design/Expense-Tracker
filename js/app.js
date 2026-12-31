@@ -9,7 +9,7 @@ import { drawCapture } from './capture.js';
 import { drawSetup } from './setup.js';
 import { drawSummary, showCurrentMonth } from './summary-tab.js';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const TABS = [
   { id: 'capture', label: 'Capture', icon: 'circle-plus', draw: () => drawCapture(() => show('capture'), () => show('backup')) },
   { id: 'summary', label: 'Summary', icon: 'chart-pie', draw: () => drawSummary(() => show('summary'), () => show('capture')) },
