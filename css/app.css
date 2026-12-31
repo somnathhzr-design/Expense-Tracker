@@ -93,7 +93,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .small { font-size: 14px; }
 .grow { flex: 1; min-width: 0; }
 
-dl > div + div, .list > * + * { border-top: 1px solid var(--divider); }
+dl > div + div, .card.list > * + * { border-top: 1px solid var(--divider); }
 
 .list { padding: 0; overflow: hidden; }
 .row {
@@ -277,3 +277,13 @@ option { background: var(--surface); color: var(--ink); }
 .ended { color: var(--muted); }
 .ended .done { background: var(--bar); }
 .tag { display: inline-block; white-space: pre; }
+
+/* Recurring */
+.toggle.wide { flex: 1.4; }
+.repeat { padding: 4px 14px 10px; }
+.repeat .bar { min-height: 46px; }
+.repeat .bar + .bar { border-top: 1px solid var(--divider); margin-bottom: 4px; }
+.repeat .bar .link { padding-right: 0; }
+.small-step { display: grid; place-items: center; width: 48px; height: 44px; padding: 0; border: 0; background: none; color: var(--accent); }
+.small-step:disabled { color: var(--disabled); }
+.row.ended .figure { color: var(--muted); }

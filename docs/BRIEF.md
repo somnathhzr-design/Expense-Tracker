@@ -41,7 +41,7 @@ Four tabs: Capture, Summary, Setup, Backup. Looks and layout are in `UI-SPEC.md`
 
 - **Categories:** add, rename, change icon, color and order, deactivate. Each category opens to show its items.
 - **Items:** add, rename, deactivate.
-- **Recurring:** add, edit, pause, resume, end-date.
+- **Recurring:** add, edit, pause, resume, end-date, delete.
 - **MSI plans:** installments recorded, amount left, stop or delete a plan.
 - A category or item already used is deactivated, not deleted. History keeps it.
 
@@ -69,6 +69,8 @@ Four tabs: Capture, Summary, Setup, Backup. Looks and layout are in `UI-SPEC.md`
 - Saving from Capture records the first expense on the chosen date and creates the recurring definition. Later ones are dated the 1st of the month, through monthly posting.
 - Each one repeats every N months, from 1 to 12, counted from the month of the first expense. The default is 1.
 - The end date is optional. An expense is posted only if its date is on or before the end date.
+- A paused expense skips the paused months when it resumes. Giving an ended one a later end date also skips the months in between.
+- Deleting a recurring expense keeps the expenses it already recorded, as normal expenses.
 - A new amount applies to future expenses only. To correct one month, edit that month's expense.
 
 ### Monthly posting
@@ -127,7 +129,6 @@ Each step ends with a check on the phone before the next one starts.
 
 These details were not discussed with the owner. They are sensible defaults, not decisions.
 
-- A paused recurring expense does not fill in the paused months when it resumes.
 - The backup reminder appears after 7 days.
 - The app starts in light mode until the owner changes it.
 

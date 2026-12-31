@@ -4,7 +4,9 @@ import { query, transaction } from './db.js';
 import { el, openDialog, toast, twoPartSwitch } from './ui.js';
 import * as catalog from './catalog.js';
 import { deletePlan, listPlans, stopPlan } from './plans.js';
-import { formatAmount, longDate } from './rules.js';
+import { deleteRecurring, everyText, listRecurring, pauseRecurring, resumeRecurring } from './recurring.js';
+import { emptyDraft, expenseForm } from './form.js';
+import { formatAmount, localDateTime, longDate, monthTitle } from './rules.js';
 
 const COLORS = ['blue', 'green', 'amber', 'red', 'purple', 'teal', 'gray'];
 const ICONS = [
@@ -53,13 +55,77 @@ function drawPlans() {
   const ended = plans.filter((p) => p.state !== 'running');
   return [
     el('h2', {}, 'Recurring'),
-    el('p', { class: 'card muted' }, 'Recurring expenses arrive in step 6.'),
+    el('div', { class: 'card list' },
+      ...listRecurring(query).map((r) => el('button', {
+        type: 'button', class: r.state === 'running' ? 'row tall' : 'row tall ended', onclick: () => openRecurring(r),
+      },
+      el('span', { class: 'grow' }, r.name, el('span', { class: 'sub' }, schedule(r))),
+      el('span', { class: 'figure' }, `$${formatAmount(r.amount)}`),
+      el('span', { class: 'muted' }, icon('chevron-right', 18)))),
+      el('button', { type: 'button', class: 'row add', onclick: addRecurring }, icon('plus', 22), 'Add recurring expense')),
     el('h2', {}, 'MSI plans'),
     running.length
       ? el('div', { class: 'card list' }, ...running.map(drawPlan))
       : el('p', { class: 'card muted' }, 'No plans running. To add one, choose card and MSI in Capture.'),
     ...(ended.length ? [el('h2', {}, 'Ended MSI plans'), el('div', { class: 'card list' }, ...ended.map(drawPlan))] : []),
   ];
+}
+
+function schedule(r) {
+  if (r.state === 'paused') return 'Paused';
+  if (r.state === 'ended') return `Ended ${monthTitle(r.end_date)}`;
+  return everyText(r.every_n_months) + (r.end_date ? ` until ${monthTitle(r.end_date)}` : ', no end date');
+}
+
+function addRecurring() {
+  const form = expenseForm({ ...emptyDraft(), recurring: true }, 'addRecurring', (message) => {
+    dialog.close();
+    redraw();
+    toast(message);
+  });
+  const dialog = openDialog('Add recurring expense', true, form);
+}
+
+function openRecurring(r) {
+  const state = {
+    ...emptyDraft(), id: r.id, amount: formatAmount(r.amount), categoryId: r.category_id, itemId: r.item_id,
+    text: r.description, payment: r.payment_method, recurring: true, every: r.every_n_months, endDate: r.end_date,
+    next: r.next_month, status: r.state,
+  };
+  const done = (message) => {
+    dialog.close();
+    redraw();
+    toast(message);
+  };
+  const error = el('p', { class: 'error', role: 'alert' });
+  const actions = el('div', { class: 'pair' });
+  const question = el('p', {});
+  const button = (label, onclick, kind = 'plain') => el('button', { type: 'button', class: kind, onclick }, label);
+  async function commit(work, message) {
+    actions.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    try {
+      await transaction((run) => work({ query, run }, r.id, localDateTime()));
+      done(message);
+    } catch (err) {
+      console.error(err);
+      error.textContent = `Nothing was changed. ${err.message}`;
+      showActions();
+    }
+  }
+  function showActions() {
+    question.hidden = true;
+    actions.replaceChildren(
+      ...(r.state === 'running' ? [button('Pause', () => commit(pauseRecurring, `“${r.name}” paused`))] : []),
+      ...(r.state === 'paused' ? [button('Resume', () => commit(resumeRecurring, `“${r.name}” resumed`))] : []),
+      button('Delete', () => {
+        question.hidden = false;
+        question.textContent = `Delete “${r.name}”? No more expenses are added. Those already recorded stay.`;
+        actions.replaceChildren(button('Keep it', showActions),
+          button('Delete', () => commit(deleteRecurring, `“${r.name}” deleted`), 'plain danger'));
+      }, 'plain danger'));
+  }
+  showActions();
+  const dialog = openDialog('Edit recurring expense', true, expenseForm(state, 'recurring', done), question, error, actions);
 }
 
 const planStatus = (p) => `${p.installments_added} of ${p.months} recorded${p.state === 'stopped' ? ', stopped' : ''}`;

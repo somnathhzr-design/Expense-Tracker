@@ -8,7 +8,7 @@ import { drawCapture } from './capture.js';
 import { drawSetup } from './setup.js';
 import { localDate, monthTitle } from './rules.js';
 
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
 const TABS = [
   { id: 'capture', label: 'Capture', icon: 'circle-plus', draw: () => drawCapture(() => show('capture'), () => show('backup')) },
   { id: 'summary', label: 'Summary', icon: 'chart-pie', draw: drawSummary },
